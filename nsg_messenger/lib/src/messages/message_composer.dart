@@ -24,7 +24,6 @@ import '../i18n/generated/nsg_l10n.dart';
 import '../messenger_runtime.dart';
 import '../theme/highlight_surface.dart';
 import '../theme/nsg_messenger_theme.dart';
-import '../theme/overlay_surface.dart';
 import '../widgets/nsg_avatar_image.dart';
 import 'attachments/attachment_drop_target.dart';
 import 'attachments/attachment_picker.dart';
@@ -40,6 +39,7 @@ import 'insert_picker.dart';
 import 'message_splitter.dart' show splitMessageBody;
 import 'voice_recording_blob.dart';
 import 'voice_recording_format.dart';
+import '../theme/glass_ink.dart';
 
 /// True на mobile-платформах (iOS/Android). На desktop / web Enter
 /// обрабатываем через `HardwareKeyboard.addHandler` + Shortcuts, и
@@ -988,7 +988,7 @@ class _MessageComposerState extends State<MessageComposer> {
           // напечатанный поверх чата.
           child: Material(
             key: key,
-            color: kOverlaySurface,
+            color: context.glass.overlaySurface,
             elevation: 8,
             borderRadius: const BorderRadius.all(Radius.circular(12)),
             clipBehavior: Clip.antiAlias,

@@ -10,6 +10,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
 import 'enums/room_type.dart' as _i2;
 import 'enums/participant_kind.dart' as _i3;
@@ -30,6 +31,7 @@ abstract class RoomSummary implements _i1.SerializableModel {
     required this.unreadCount,
     required this.archived,
     required this.muted,
+    this.pinnedAt,
     this.productId,
     this.productEntityType,
     this.productEntityId,
@@ -44,6 +46,10 @@ abstract class RoomSummary implements _i1.SerializableModel {
     this.dismissedUntilMessage,
     this.supportViewerIsRequester,
     this.autoCleanupTtlSeconds,
+    this.supportOperatorRequestedAt,
+    this.supportOperatorRequestReason,
+    this.supportBotAttended,
+    this.supportRequesterRole,
   });
 
   factory RoomSummary({
@@ -56,6 +62,7 @@ abstract class RoomSummary implements _i1.SerializableModel {
     required int unreadCount,
     required bool archived,
     required bool muted,
+    DateTime? pinnedAt,
     int? productId,
     String? productEntityType,
     String? productEntityId,
@@ -70,6 +77,10 @@ abstract class RoomSummary implements _i1.SerializableModel {
     bool? dismissedUntilMessage,
     bool? supportViewerIsRequester,
     int? autoCleanupTtlSeconds,
+    DateTime? supportOperatorRequestedAt,
+    String? supportOperatorRequestReason,
+    bool? supportBotAttended,
+    String? supportRequesterRole,
   }) = _RoomSummaryImpl;
 
   factory RoomSummary.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -88,6 +99,9 @@ abstract class RoomSummary implements _i1.SerializableModel {
       unreadCount: jsonSerialization['unreadCount'] as int,
       archived: _i1.BoolJsonExtension.fromJson(jsonSerialization['archived']),
       muted: _i1.BoolJsonExtension.fromJson(jsonSerialization['muted']),
+      pinnedAt: jsonSerialization['pinnedAt'] == null
+          ? null
+          : _i1.DateTimeJsonExtension.fromJson(jsonSerialization['pinnedAt']),
       productId: jsonSerialization['productId'] as int?,
       productEntityType: jsonSerialization['productEntityType'] as String?,
       productEntityId: jsonSerialization['productEntityId'] as String?,
@@ -123,6 +137,21 @@ abstract class RoomSummary implements _i1.SerializableModel {
               jsonSerialization['supportViewerIsRequester'],
             ),
       autoCleanupTtlSeconds: jsonSerialization['autoCleanupTtlSeconds'] as int?,
+      supportOperatorRequestedAt:
+          jsonSerialization['supportOperatorRequestedAt'] == null
+          ? null
+          : _i1.DateTimeJsonExtension.fromJson(
+              jsonSerialization['supportOperatorRequestedAt'],
+            ),
+      supportOperatorRequestReason:
+          jsonSerialization['supportOperatorRequestReason'] as String?,
+      supportBotAttended: jsonSerialization['supportBotAttended'] == null
+          ? null
+          : _i1.BoolJsonExtension.fromJson(
+              jsonSerialization['supportBotAttended'],
+            ),
+      supportRequesterRole:
+          jsonSerialization['supportRequesterRole'] as String?,
     );
   }
 
@@ -159,6 +188,10 @@ abstract class RoomSummary implements _i1.SerializableModel {
 
   /// Per-user mute (RoomMembership.mutedUntil > now).
   bool muted;
+
+  /// **issue #253**: когда viewer закрепил чат; null — не закреплён.
+  /// Закреплённые идут в начале списка в порядке закрепления.
+  DateTime? pinnedAt;
 
   int? productId;
 
@@ -246,6 +279,20 @@ abstract class RoomSummary implements _i1.SerializableModel {
   /// на строках self-чатов, не дёргая getRoom за каждой комнатой.
   int? autoCleanupTtlSeconds;
 
+  /// **Поддержка с ботом**: когда бот передал чат человеку (null — не
+  /// передавал или бота в комнате нет), и с какой причиной.
+  DateTime? supportOperatorRequestedAt;
+
+  String? supportOperatorRequestReason;
+
+  /// В комнате состоит бот: разговор по умолчанию ведёт он. null — не
+  /// support-комната (или старый сервер).
+  bool? supportBotAttended;
+
+  /// Роль заявителя в продукте (`parent`/`coach`/`player`/`organizer`/…
+  /// или свободная подпись) — из claim-а `role` при входе через продукт.
+  String? supportRequesterRole;
+
   /// Returns a shallow copy of this [RoomSummary]
   /// with some or all fields replaced by the given arguments.
   @_i1.useResult
@@ -259,6 +306,7 @@ abstract class RoomSummary implements _i1.SerializableModel {
     int? unreadCount,
     bool? archived,
     bool? muted,
+    DateTime? pinnedAt,
     int? productId,
     String? productEntityType,
     String? productEntityId,
@@ -273,6 +321,10 @@ abstract class RoomSummary implements _i1.SerializableModel {
     bool? dismissedUntilMessage,
     bool? supportViewerIsRequester,
     int? autoCleanupTtlSeconds,
+    DateTime? supportOperatorRequestedAt,
+    String? supportOperatorRequestReason,
+    bool? supportBotAttended,
+    String? supportRequesterRole,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -288,6 +340,7 @@ abstract class RoomSummary implements _i1.SerializableModel {
       'unreadCount': unreadCount,
       'archived': archived,
       'muted': muted,
+      if (pinnedAt != null) 'pinnedAt': pinnedAt?.toJson(),
       if (productId != null) 'productId': productId,
       if (productEntityType != null) 'productEntityType': productEntityType,
       if (productEntityId != null) 'productEntityId': productEntityId,
@@ -308,6 +361,13 @@ abstract class RoomSummary implements _i1.SerializableModel {
         'supportViewerIsRequester': supportViewerIsRequester,
       if (autoCleanupTtlSeconds != null)
         'autoCleanupTtlSeconds': autoCleanupTtlSeconds,
+      if (supportOperatorRequestedAt != null)
+        'supportOperatorRequestedAt': supportOperatorRequestedAt?.toJson(),
+      if (supportOperatorRequestReason != null)
+        'supportOperatorRequestReason': supportOperatorRequestReason,
+      if (supportBotAttended != null) 'supportBotAttended': supportBotAttended,
+      if (supportRequesterRole != null)
+        'supportRequesterRole': supportRequesterRole,
     };
   }
 
@@ -330,6 +390,7 @@ class _RoomSummaryImpl extends RoomSummary {
     required int unreadCount,
     required bool archived,
     required bool muted,
+    DateTime? pinnedAt,
     int? productId,
     String? productEntityType,
     String? productEntityId,
@@ -344,6 +405,10 @@ class _RoomSummaryImpl extends RoomSummary {
     bool? dismissedUntilMessage,
     bool? supportViewerIsRequester,
     int? autoCleanupTtlSeconds,
+    DateTime? supportOperatorRequestedAt,
+    String? supportOperatorRequestReason,
+    bool? supportBotAttended,
+    String? supportRequesterRole,
   }) : super._(
          id: id,
          name: name,
@@ -354,6 +419,7 @@ class _RoomSummaryImpl extends RoomSummary {
          unreadCount: unreadCount,
          archived: archived,
          muted: muted,
+         pinnedAt: pinnedAt,
          productId: productId,
          productEntityType: productEntityType,
          productEntityId: productEntityId,
@@ -368,6 +434,10 @@ class _RoomSummaryImpl extends RoomSummary {
          dismissedUntilMessage: dismissedUntilMessage,
          supportViewerIsRequester: supportViewerIsRequester,
          autoCleanupTtlSeconds: autoCleanupTtlSeconds,
+         supportOperatorRequestedAt: supportOperatorRequestedAt,
+         supportOperatorRequestReason: supportOperatorRequestReason,
+         supportBotAttended: supportBotAttended,
+         supportRequesterRole: supportRequesterRole,
        );
 
   /// Returns a shallow copy of this [RoomSummary]
@@ -384,6 +454,7 @@ class _RoomSummaryImpl extends RoomSummary {
     int? unreadCount,
     bool? archived,
     bool? muted,
+    Object? pinnedAt = _Undefined,
     Object? productId = _Undefined,
     Object? productEntityType = _Undefined,
     Object? productEntityId = _Undefined,
@@ -398,6 +469,10 @@ class _RoomSummaryImpl extends RoomSummary {
     Object? dismissedUntilMessage = _Undefined,
     Object? supportViewerIsRequester = _Undefined,
     Object? autoCleanupTtlSeconds = _Undefined,
+    Object? supportOperatorRequestedAt = _Undefined,
+    Object? supportOperatorRequestReason = _Undefined,
+    Object? supportBotAttended = _Undefined,
+    Object? supportRequesterRole = _Undefined,
   }) {
     return RoomSummary(
       id: id ?? this.id,
@@ -415,6 +490,7 @@ class _RoomSummaryImpl extends RoomSummary {
       unreadCount: unreadCount ?? this.unreadCount,
       archived: archived ?? this.archived,
       muted: muted ?? this.muted,
+      pinnedAt: pinnedAt is DateTime? ? pinnedAt : this.pinnedAt,
       productId: productId is int? ? productId : this.productId,
       productEntityType: productEntityType is String?
           ? productEntityType
@@ -449,6 +525,18 @@ class _RoomSummaryImpl extends RoomSummary {
       autoCleanupTtlSeconds: autoCleanupTtlSeconds is int?
           ? autoCleanupTtlSeconds
           : this.autoCleanupTtlSeconds,
+      supportOperatorRequestedAt: supportOperatorRequestedAt is DateTime?
+          ? supportOperatorRequestedAt
+          : this.supportOperatorRequestedAt,
+      supportOperatorRequestReason: supportOperatorRequestReason is String?
+          ? supportOperatorRequestReason
+          : this.supportOperatorRequestReason,
+      supportBotAttended: supportBotAttended is bool?
+          ? supportBotAttended
+          : this.supportBotAttended,
+      supportRequesterRole: supportRequesterRole is String?
+          ? supportRequesterRole
+          : this.supportRequesterRole,
     );
   }
 }

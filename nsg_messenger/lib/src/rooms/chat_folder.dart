@@ -576,12 +576,17 @@ List<ChatRootRow> buildRootRows(
   bool isRootChat(RoomSummary r) =>
       !isDismissedSupportRoom(r) && !isSupportInboxRoom(r) && !isSavedRoom(r);
 
+  // **issue #253**: закреплённый чат всегда в корне, даже если его место
+  // в папке продукта: закрепляют ради быстрого доступа (в папке он
+  // остаётся тоже — как с кастомными папками).
+  bool isPinnedRoom(RoomSummary r) => r.pinnedAt != null;
+
   // Одна авто-группа или пусто → плоский список (плюс закреплённые папки).
   if (!foldersVisible(folders)) {
     final rows = <ChatRootRow>[
       ...pinnedRows,
       for (final r in rooms)
-        if (isRootChat(r)) ChatRoomRow(r),
+        if (isRootChat(r) || isPinnedRoom(r)) ChatRoomRow(r),
     ];
     _sortRootRows(rows);
     return rows;
@@ -591,6 +596,10 @@ List<ChatRootRow> buildRootRows(
   // Безпродуктовые комнаты — обычными строками; плюс собственные обращения
   // (у них продукт есть, но папка — не их место).
   for (final r in rooms) {
+    if (isPinnedRoom(r)) {
+      rows.add(ChatRoomRow(r));
+      continue;
+    }
     if (!isRootChat(r)) continue;
     if (r.productId == null || isOwnSupportRequest(r)) rows.add(ChatRoomRow(r));
   }
@@ -622,13 +631,31 @@ List<ChatRootRow> supportRootRows(List<ChatRootRow> rows) => [
       row,
 ];
 
+/// Время закрепления строки-чата (issue #253); `null` — не закреплена.
+DateTime? _pinnedAt(ChatRootRow row) => switch (row) {
+  ChatRoomRow(:final room) => room.pinnedAt,
+  ChatFolderRow() => null,
+};
+
 /// Стабильная сортировка корневых строк: свежие сверху, `null`-sortKey —
 /// в конец (с сохранением исходного относительного порядка).
+///
+/// **issue #253**: закреплённые чаты — над всеми, в порядке закрепления
+/// (раньше закреплён — выше), независимо от активности: «всегда сверху и
+/// всегда в одном и том же порядке».
 void _sortRootRows(List<ChatRootRow> rows) {
   // mergeSort даёт stable-порядок; dart `sort` не гарантирует стабильность.
   // Реализуем стабильность через индекс-tie-break на обычном sort.
   final indexed = [for (var i = 0; i < rows.length; i++) (i, rows[i])];
   indexed.sort((a, b) {
+    final ap = _pinnedAt(a.$2);
+    final bp = _pinnedAt(b.$2);
+    if (ap != null || bp != null) {
+      if (ap == null) return 1;
+      if (bp == null) return -1;
+      final byPin = ap.compareTo(bp);
+      return byPin != 0 ? byPin : a.$1.compareTo(b.$1);
+    }
     final ak = a.$2.sortKey;
     final bk = b.$2.sortKey;
     if (ak == null && bk == null) return a.$1.compareTo(b.$1);

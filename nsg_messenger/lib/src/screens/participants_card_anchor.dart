@@ -25,8 +25,8 @@ import 'package:flutter/material.dart';
 import 'package:nsg_connect_client/nsg_connect_client.dart';
 
 import '../i18n/generated/nsg_l10n.dart';
-import '../theme/overlay_surface.dart';
 import '../widgets/nsg_bot_badge.dart';
+import '../theme/glass_ink.dart';
 
 /// Обёртка-якорь: показывает [child], а по тапу — карточку состава.
 class ParticipantsCardAnchor extends StatefulWidget {
@@ -154,7 +154,7 @@ class _ParticipantsCard extends StatelessWidget {
       // ней («каша» со слов пользователя). Карточка ВСПЛЫВАЕТ над
       // контентом, значит ей полагается тот же фон, что меню и диалогам
       // (issue #43); она появилась позже того фикса и под него не попала.
-      color: kOverlaySurface,
+      color: context.glass.overlaySurface,
       // Карточка всплывает над лентой такого же тёмного тона, а тень от
       // elevation на тёмном фоне почти не читается — границ панели не
       // видно, и состав выглядит как текст, напечатанный поверх чата
@@ -167,7 +167,7 @@ class _ParticipantsCard extends StatelessWidget {
       // невидимую границу.
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.16)),
+        side: BorderSide(color: context.glass.inkBase.withValues(alpha: 0.16)),
       ),
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(

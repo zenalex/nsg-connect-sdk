@@ -8,15 +8,9 @@ import '../i18n/generated/nsg_l10n.dart';
 import '../i18n/profile_locales.dart';
 import '../messages/attachments/attachment_picker.dart';
 import '../messenger_runtime.dart';
+import '../theme/glass_ink.dart';
 
 // Chatista Glass токены (docs/design/chatista-glass-design-prompt.md).
-const _bg = Color(0xFF1F1A15);
-const _fg = Color(0xF5FFFCF8);
-const _fgMuted = Color(0xB8FFFCF8);
-const _fgDim = Color(0x80FFFCF8);
-const _label = Color(0x99FFFCF8);
-const _card = Color(0x14FFFFFF);
-const _onAccent = Color(0xFF1A0F1A);
 
 /// Пресеты градиентов редактора (тёплая палитра Chatista Glass +
 /// несколько холодных; пары start→end '#RRGGBB').
@@ -426,33 +420,33 @@ class _ContactCardEditorScreenState extends State<ContactCardEditorScreen> {
     final l = NsgL10n.of(context);
     final accent = Theme.of(context).colorScheme.primary;
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: context.glass.overlayBase,
       appBar: AppBar(
         title: Text(
           l.cardEditorTitle,
-          style: const TextStyle(
-            color: _fg,
+          style: TextStyle(
+            color: context.glass.warm(0xF5),
             fontSize: 17,
             fontWeight: FontWeight.w600,
           ),
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: _fgMuted),
+        iconTheme: IconThemeData(color: context.glass.warm(0xB8)),
         actions: [
           // **TASK52 итер.2**: поделиться своей визиткой как vCard (.vcf).
           if (_exists)
             IconButton(
               key: const Key('cardShareButton'),
               tooltip: l.contactShareMyCard,
-              icon: const Icon(Icons.ios_share, color: _fgMuted),
+              icon: Icon(Icons.ios_share, color: context.glass.warm(0xB8)),
               onPressed: _shareMyCard,
             ),
           if (_exists)
             IconButton(
               key: const Key('cardDeleteButton'),
               tooltip: l.cardDelete,
-              icon: const Icon(Icons.delete_outline, color: _fgMuted),
+              icon: Icon(Icons.delete_outline, color: context.glass.warm(0xB8)),
               onPressed: _delete,
             ),
         ],
@@ -511,9 +505,9 @@ class _ContactCardEditorScreenState extends State<ContactCardEditorScreen> {
                     child: OutlinedButton.icon(
                       onPressed: _uploading ? null : _pickPhoto,
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: _fgMuted,
-                        side: const BorderSide(
-                          color: Color(0x1FFFFFFF),
+                        foregroundColor: context.glass.warm(0xB8),
+                        side: BorderSide(
+                          color: context.glass.ink(0x1F),
                           width: 0.5,
                         ),
                         shape: RoundedRectangleBorder(
@@ -565,7 +559,7 @@ class _ContactCardEditorScreenState extends State<ContactCardEditorScreen> {
                                     _gradientStart == start &&
                                         _gradientEnd == end
                                     ? accent
-                                    : const Color(0x1FFFFFFF),
+                                    : context.glass.ink(0x1F),
                                 width:
                                     _gradientStart == start &&
                                         _gradientEnd == end
@@ -626,7 +620,10 @@ class _ContactCardEditorScreenState extends State<ContactCardEditorScreen> {
                 const SizedBox(height: 4),
                 Text(
                   l.cardVisibilityHint,
-                  style: const TextStyle(color: _fgDim, fontSize: 12),
+                  style: TextStyle(
+                    color: context.glass.warm(0x80),
+                    fontSize: 12,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 // **TASK64**: версии текстовых полей по языкам.
@@ -656,7 +653,10 @@ class _ContactCardEditorScreenState extends State<ContactCardEditorScreen> {
                   const SizedBox(height: 6),
                   Text(
                     l.profileLangHelper(_fieldsLocale!.toUpperCase()),
-                    style: const TextStyle(color: _fgDim, fontSize: 12),
+                    style: TextStyle(
+                      color: context.glass.warm(0x80),
+                      fontSize: 12,
+                    ),
                   ),
                 ],
                 const SizedBox(height: 10),
@@ -682,7 +682,7 @@ class _ContactCardEditorScreenState extends State<ContactCardEditorScreen> {
                   onPressed: _saving ? null : _save,
                   style: FilledButton.styleFrom(
                     backgroundColor: accent,
-                    foregroundColor: _onAccent,
+                    foregroundColor: context.glass.onInk,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -705,8 +705,8 @@ class _ContactCardEditorScreenState extends State<ContactCardEditorScreen> {
 
   Widget _sectionTitle(String text) => Text(
     text,
-    style: const TextStyle(
-      color: _label,
+    style: TextStyle(
+      color: context.glass.warm(0x99),
       fontSize: 12.5,
       fontWeight: FontWeight.w600,
     ),
@@ -718,19 +718,23 @@ class _ContactCardEditorScreenState extends State<ContactCardEditorScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: selected ? accent.withValues(alpha: 0.16) : _card,
+            color: selected
+                ? accent.withValues(alpha: 0.16)
+                : context.glass.ink(0x14),
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
               color: selected
                   ? accent.withValues(alpha: 0.32)
-                  : const Color(0x1FFFFFFF),
+                  : context.glass.ink(0x1F),
               width: 0.5,
             ),
           ),
           child: Text(
             text,
             style: TextStyle(
-              color: selected ? _fg : _fgMuted,
+              color: selected
+                  ? context.glass.warm(0xF5)
+                  : context.glass.warm(0xB8),
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
@@ -744,19 +748,23 @@ class _ContactCardEditorScreenState extends State<ContactCardEditorScreen> {
         ? Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: selected ? accent.withValues(alpha: 0.16) : _card,
+              color: selected
+                  ? accent.withValues(alpha: 0.16)
+                  : context.glass.ink(0x14),
               borderRadius: BorderRadius.circular(999),
               border: Border.all(
                 color: selected
                     ? accent.withValues(alpha: 0.4)
-                    : const Color(0x1FFFFFFF),
+                    : context.glass.ink(0x1F),
                 width: 0.5,
               ),
             ),
             child: Text(
               label ?? '',
               style: TextStyle(
-                color: selected ? _fg : _fgMuted,
+                color: selected
+                    ? context.glass.warm(0xF5)
+                    : context.glass.warm(0xB8),
                 fontSize: 12.5,
                 fontWeight: FontWeight.w500,
               ),
@@ -769,7 +777,7 @@ class _ContactCardEditorScreenState extends State<ContactCardEditorScreen> {
               shape: BoxShape.circle,
               color: ContactCardView.parseHex(hex, Colors.white),
               border: Border.all(
-                color: selected ? accent : const Color(0x1FFFFFFF),
+                color: selected ? accent : context.glass.ink(0x1F),
                 width: selected ? 2 : 0.5,
               ),
             ),
@@ -798,22 +806,22 @@ class _ContactCardEditorScreenState extends State<ContactCardEditorScreen> {
         controller: ctl,
         maxLines: maxLines,
         maxLength: maxLength,
-        style: const TextStyle(color: _fg),
+        style: TextStyle(color: context.glass.warm(0xF5)),
         cursorColor: accent,
         onChanged: (_) => setState(() {}), // live-превью должность/компания
         decoration: InputDecoration(
           labelText: label,
-          labelStyle: const TextStyle(color: _fgDim),
+          labelStyle: TextStyle(color: context.glass.warm(0x80)),
           counterText: '',
           filled: true,
-          fillColor: _card,
+          fillColor: context.glass.ink(0x14),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0x1FFFFFFF), width: 0.5),
+            borderSide: BorderSide(color: context.glass.ink(0x1F), width: 0.5),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0x1FFFFFFF), width: 0.5),
+            borderSide: BorderSide(color: context.glass.ink(0x1F), width: 0.5),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
@@ -831,7 +839,7 @@ class _ContactCardEditorScreenState extends State<ContactCardEditorScreen> {
                   icon: Icon(
                     contactsOnly ? Icons.lock_outline : Icons.public,
                     size: 18,
-                    color: contactsOnly ? accent : _fgDim,
+                    color: contactsOnly ? accent : context.glass.warm(0x80),
                   ),
                   onPressed: () => setState(() {
                     contactsOnly
@@ -857,7 +865,7 @@ class _ErrorRetry extends StatelessWidget {
         children: [
           Text(
             NsgL10n.of(context).contactLoadFailed,
-            style: const TextStyle(color: _fgMuted),
+            style: TextStyle(color: context.glass.warm(0xB8)),
           ),
           const SizedBox(height: 8),
           FilledButton(

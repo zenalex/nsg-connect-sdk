@@ -787,6 +787,29 @@ class MessengerCacheStore {
   Future<void> markOutboxSending(String clientTxnId) =>
       _updateOutbox(clientTxnId, {'status': OutboxStatus.sending});
 
+  /// **OUTBOX / issue #246**: вернуть в `pending` строки, застрявшие в
+  /// `sending` без живого прохода (процесс убит посреди отправки, проход
+  /// брошен сторожем). [outboxDue] видит только `pending` — без этого такая
+  /// строка не уходила бы никогда. `attempts`/`nextAttemptAt` не трогаем.
+  Future<void> resetOutboxSendingToPending() async {
+    final rows = await _db.query(
+      'outbox',
+      columns: ['roomId'],
+      where: 'userId = ? AND status = ?',
+      whereArgs: [userId, OutboxStatus.sending],
+    );
+    if (rows.isEmpty) return;
+    await _db.update(
+      'outbox',
+      {'status': OutboxStatus.pending},
+      where: 'userId = ? AND status = ?',
+      whereArgs: [userId, OutboxStatus.sending],
+    );
+    for (final roomId in rows.map((r) => r['roomId'] as int).toSet()) {
+      _notifyOutbox(roomId);
+    }
+  }
+
   /// **OUTBOX**: транзиентная ошибка — назад в `pending` с бэкоффом.
   Future<void> markOutboxBackoff(
     String clientTxnId, {

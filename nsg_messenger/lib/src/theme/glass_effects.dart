@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'glass_blur.dart';
+import 'glass_ink.dart';
 
 /// **Эффекты стекла: рантайм-выключатель (issue #26).**
 ///
@@ -160,7 +161,8 @@ class GlassBackdrop extends StatelessWidget {
           // на почти непрозрачной подложке. ColoredBox, а не
           // DecoratedBox — это один дешёвый drawRect, никакой лишней
           // цены в горячем off-режиме слабых устройств.
-          : ColoredBox(color: kGlassOffBackplate, child: child),
+          // Issue #243: подложка — от темы (в белой — светлая).
+          : ColoredBox(color: GlassInk.of(context).offBackplate, child: child),
     );
   }
 }

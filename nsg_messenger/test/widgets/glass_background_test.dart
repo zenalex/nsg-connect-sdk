@@ -101,4 +101,36 @@ void main() {
 
     expect(second.painter!.shouldRepaint(first.painter!), isFalse);
   });
+
+  testWidgets('issue #242: «без засветки» перерисовывает фон', (tester) async {
+    CustomPaint paintOf() => tester.widget<CustomPaint>(
+      find
+          .descendant(
+            of: find.byType(GlassBackground),
+            matching: find.byType(CustomPaint),
+          )
+          .first,
+    );
+    await tester.pumpWidget(
+      const MaterialApp(home: GlassBackground(palette: GlassPalette.sunset)),
+    );
+    final glowing = paintOf();
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: GlassBackground(palette: GlassPalette.sunset, flat: true),
+      ),
+    );
+    expect(
+      paintOf().painter!.shouldRepaint(glowing.painter!),
+      isTrue,
+      reason: 'включение «без засветки» обязано сменить обои сразу',
+    );
+  });
+
+  testWidgets('issue #242: чёрная палитра рисуется', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: GlassBackground(palette: GlassPalette.midnight)),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }

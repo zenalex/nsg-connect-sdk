@@ -503,6 +503,23 @@ class ChatsListController extends ChangeNotifier {
     rpc: () => _rooms.unarchiveRoom(roomId),
   );
 
+  /// **issue #253**: закрепить чат наверху списка. Время ставим
+  /// локально для мгновенного отклика; сервер подтвердит своё.
+  Future<void> pinRoom(int roomId) => _withOptimistic(
+    roomId: roomId,
+    mutate: (r) => r.copyWith(pinnedAt: DateTime.now().toUtc()),
+    removeFromList: false,
+    rpc: () => _rooms.setRoomPinned(roomId, pinned: true),
+  );
+
+  /// **issue #253**: открепить чат.
+  Future<void> unpinRoom(int roomId) => _withOptimistic(
+    roomId: roomId,
+    mutate: (r) => r.copyWith(pinnedAt: null),
+    removeFromList: false,
+    rpc: () => _rooms.setRoomPinned(roomId, pinned: false),
+  );
+
   Future<void> leaveRoom(int roomId) => _withOptimistic(
     roomId: roomId,
     removeFromList: true,
@@ -526,6 +543,19 @@ class ChatsListController extends ChangeNotifier {
     roomId: roomId,
     removeFromList: true,
     rpc: () => _rooms.dismissRoom(roomId),
+  );
+
+  /// **Поддержка с ботом**: «Вернуть боту» — снять пометку «ждёт
+  /// человека» (optimistic), чат остаётся в списке.
+  Future<void> releaseSupportOperator(int roomId) => _withOptimistic(
+    roomId: roomId,
+    mutate: (r) => r.copyWith(
+      supportOperatorRequestedAt: null,
+      supportOperatorRequestReason: null,
+      supportAwaitingSince: null,
+    ),
+    removeFromList: false,
+    rpc: () => _rooms.releaseSupportOperator(roomId),
   );
 
   /// Общий помощник для optimistic update + revert. Передайте либо

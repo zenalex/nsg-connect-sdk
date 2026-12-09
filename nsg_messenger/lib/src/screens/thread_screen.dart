@@ -30,8 +30,14 @@ class ThreadScreen extends StatefulWidget {
     this.title,
     this.taskKey,
     this.statusLabel,
+    this.embedded = false,
     @visibleForTesting this.controllerOverride,
   });
+
+  /// **TASK102**: тред встроен в экран хоста (панель «Обсуждение» на форме
+  /// задачи TaskTuner) — без своей шапки: название и статус задачи уже
+  /// показывает форма хоста.
+  final bool embedded;
 
   final int roomId;
 
@@ -225,29 +231,31 @@ class _ThreadScreenState extends State<ThreadScreen> {
     final theme = Theme.of(context);
     final status = widget.statusLabel;
     return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              // Порядок падения: тема → номер → общий заголовок. Номер в
-              // заголовке лучше безымянного «Обсуждение задачи»: по нему
-              // задачу хотя бы можно назвать вслух и найти в списке.
-              widget.title ?? widget.taskKey ?? l.threadScreenTitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            if (_subtitle(status) case final sub? when sub.isNotEmpty)
-              Text(
-                sub,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+      appBar: widget.embedded
+          ? null
+          : AppBar(
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    // Порядок падения: тема → номер → общий заголовок. Номер в
+                    // заголовке лучше безымянного «Обсуждение задачи»: по нему
+                    // задачу хотя бы можно назвать вслух и найти в списке.
+                    widget.title ?? widget.taskKey ?? l.threadScreenTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (_subtitle(status) case final sub? when sub.isNotEmpty)
+                    Text(
+                      sub,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
               ),
-          ],
-        ),
-      ),
+            ),
       body: Column(
         children: [
           Expanded(

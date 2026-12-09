@@ -161,6 +161,16 @@ class _TrailingMeta extends StatelessWidget {
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
+        // **issue #253**: закреплён наверху списка.
+        if (room.pinnedAt != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(
+              Icons.push_pin,
+              size: 14,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
         if (room.muted)
           Padding(
             padding: const EdgeInsets.only(top: 2),

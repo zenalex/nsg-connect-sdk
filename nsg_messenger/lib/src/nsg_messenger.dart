@@ -40,6 +40,8 @@ import 'screens/object_rooms_catalog_screen.dart';
 import 'screens/support_chat_screen.dart';
 import 'screens/support_team_screen.dart';
 import 'screens/tasks_screen.dart';
+import 'screens/thread_screen.dart';
+import 'screens/chat_route.dart' show threadRouteName;
 import 'session/auth_retry.dart';
 import 'session/auth_token_store.dart';
 import 'settings/nsg_messenger_settings.dart';
@@ -431,6 +433,29 @@ class NsgMessenger {
     );
   }
 
+  /// **TASK102 1б**: что связывается по коду из ссылки продукта
+  /// (`?link=<код>`) — для вопроса «Связать учётку TaskTuner <имя>?».
+  /// Код не гасится. [InvalidTokenException] `link_invalid` — код неверен
+  /// или истёк; `link_email_account_required` — вход не по почте.
+  static Future<IdentityLinkPreview> previewIdentityLink(String code) {
+    final rt = MessengerRuntime.instance;
+    return withAuthRetry(
+      () => rt.client.connectIdentityLink.previewLinkCode(code: code),
+      rt.sessionManager,
+    );
+  }
+
+  /// **TASK102 1б**: подтвердить связку — учётка продукта становится этой
+  /// учёткой Chatista, её комнаты появляются в списке чатов.
+  /// `link_already_linked` — учётка продукта уже связана с другой учёткой.
+  static Future<IdentityLinkResult> confirmIdentityLink(String code) {
+    final rt = MessengerRuntime.instance;
+    return withAuthRetry(
+      () => rt.client.connectIdentityLink.redeemLinkCode(code: code),
+      rt.sessionManager,
+    );
+  }
+
   static Future<PushTestResult> testPush() {
     final rt = MessengerRuntime.instance;
     return withAuthRetry(
@@ -806,6 +831,51 @@ class NsgMessenger {
         builder: (_) => MessengerThemeScope(
           theme: theme,
           child: ChatScreen(roomId: roomId),
+        ),
+      ),
+    );
+  }
+
+  /// **TASK102**: тред, встраиваемый в экран хоста (без своей шапки), —
+  /// например, панель «Обсуждение» на форме задачи TaskTuner. Хост сам
+  /// отвечает за размер; виджет занимает всё отведённое место.
+  static Widget threadView({
+    Key? key,
+    required int roomId,
+    required String threadRootEventId,
+  }) => MessengerThemeScope(
+    theme: MessengerRuntime.instance.theme,
+    child: ThreadScreen(
+      key: key,
+      roomId: roomId,
+      threadRootEventId: threadRootEventId,
+      embedded: true,
+    ),
+  );
+
+  /// **TASK102**: открыть тред отдельным экраном (телефон).
+  static Future<void> openThread(
+    BuildContext context, {
+    required int roomId,
+    required String threadRootEventId,
+    String? title,
+    String? taskKey,
+    String? statusLabel,
+  }) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: RouteSettings(
+          name: threadRouteName(roomId, threadRootEventId),
+        ),
+        builder: (_) => MessengerThemeScope(
+          theme: MessengerRuntime.instance.theme,
+          child: ThreadScreen(
+            roomId: roomId,
+            threadRootEventId: threadRootEventId,
+            title: title,
+            taskKey: taskKey,
+            statusLabel: statusLabel,
+          ),
         ),
       ),
     );

@@ -10,6 +10,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
 import 'enums/room_type.dart' as _i2;
 import 'enums/room_ownership.dart' as _i3;
@@ -40,6 +41,8 @@ abstract class Room implements _i1.SerializableModel {
     this.lastMessageThreadRootEventId,
     this.supportEscalationTier,
     this.awaitingOperatorSince,
+    this.operatorRequestedAt,
+    this.operatorRequestReason,
     this.autoCleanupTtlSeconds,
     bool? participantsHidden,
     this.directPairKey,
@@ -66,6 +69,8 @@ abstract class Room implements _i1.SerializableModel {
     String? lastMessageThreadRootEventId,
     int? supportEscalationTier,
     DateTime? awaitingOperatorSince,
+    DateTime? operatorRequestedAt,
+    String? operatorRequestReason,
     int? autoCleanupTtlSeconds,
     bool? participantsHidden,
     String? directPairKey,
@@ -109,6 +114,13 @@ abstract class Room implements _i1.SerializableModel {
           : _i1.DateTimeJsonExtension.fromJson(
               jsonSerialization['awaitingOperatorSince'],
             ),
+      operatorRequestedAt: jsonSerialization['operatorRequestedAt'] == null
+          ? null
+          : _i1.DateTimeJsonExtension.fromJson(
+              jsonSerialization['operatorRequestedAt'],
+            ),
+      operatorRequestReason:
+          jsonSerialization['operatorRequestReason'] as String?,
       autoCleanupTtlSeconds: jsonSerialization['autoCleanupTtlSeconds'] as int?,
       participantsHidden: jsonSerialization['participantsHidden'] == null
           ? null
@@ -203,6 +215,17 @@ abstract class Room implements _i1.SerializableModel {
   /// заявителя (ретроактивной реконструкции нет). См. TASK48 §5.3.
   DateTime? awaitingOperatorSince;
 
+  /// **Поддержка с ботом — «позвали человека».** Пока в support-комнате
+  /// состоит бот и флаг пуст, разговор ведёт бот: операторам-людям не
+  /// растёт unread, не уходят пуши и не ставится [awaitingOperatorSince].
+  /// Ставит бот (`messenger.requestSupportOperator`), снимает бот или
+  /// оператор (`messenger.releaseSupportOperator`, «Вернуть боту»). В
+  /// комнатах без бота поле не используется. См. SupportAttentionService.
+  DateTime? operatorRequestedAt;
+
+  /// Причина передачи человеку, как её сформулировал бот (≤ 200 символов).
+  String? operatorRequestReason;
+
   /// **TASK68 (автоочистка «Избранного»)**: TTL сообщений комнаты в
   /// СЕКУНДАХ. `null` (дефолт) — автоочистка выключена, ничего не
   /// удаляется. Настройка живёт на комнате, а не на пользователе:
@@ -275,6 +298,8 @@ abstract class Room implements _i1.SerializableModel {
     String? lastMessageThreadRootEventId,
     int? supportEscalationTier,
     DateTime? awaitingOperatorSince,
+    DateTime? operatorRequestedAt,
+    String? operatorRequestReason,
     int? autoCleanupTtlSeconds,
     bool? participantsHidden,
     String? directPairKey,
@@ -305,6 +330,10 @@ abstract class Room implements _i1.SerializableModel {
         'supportEscalationTier': supportEscalationTier,
       if (awaitingOperatorSince != null)
         'awaitingOperatorSince': awaitingOperatorSince?.toJson(),
+      if (operatorRequestedAt != null)
+        'operatorRequestedAt': operatorRequestedAt?.toJson(),
+      if (operatorRequestReason != null)
+        'operatorRequestReason': operatorRequestReason,
       if (autoCleanupTtlSeconds != null)
         'autoCleanupTtlSeconds': autoCleanupTtlSeconds,
       'participantsHidden': participantsHidden,
@@ -341,6 +370,8 @@ class _RoomImpl extends Room {
     String? lastMessageThreadRootEventId,
     int? supportEscalationTier,
     DateTime? awaitingOperatorSince,
+    DateTime? operatorRequestedAt,
+    String? operatorRequestReason,
     int? autoCleanupTtlSeconds,
     bool? participantsHidden,
     String? directPairKey,
@@ -364,6 +395,8 @@ class _RoomImpl extends Room {
          lastMessageThreadRootEventId: lastMessageThreadRootEventId,
          supportEscalationTier: supportEscalationTier,
          awaitingOperatorSince: awaitingOperatorSince,
+         operatorRequestedAt: operatorRequestedAt,
+         operatorRequestReason: operatorRequestReason,
          autoCleanupTtlSeconds: autoCleanupTtlSeconds,
          participantsHidden: participantsHidden,
          directPairKey: directPairKey,
@@ -393,6 +426,8 @@ class _RoomImpl extends Room {
     Object? lastMessageThreadRootEventId = _Undefined,
     Object? supportEscalationTier = _Undefined,
     Object? awaitingOperatorSince = _Undefined,
+    Object? operatorRequestedAt = _Undefined,
+    Object? operatorRequestReason = _Undefined,
     Object? autoCleanupTtlSeconds = _Undefined,
     bool? participantsHidden,
     Object? directPairKey = _Undefined,
@@ -431,6 +466,12 @@ class _RoomImpl extends Room {
       awaitingOperatorSince: awaitingOperatorSince is DateTime?
           ? awaitingOperatorSince
           : this.awaitingOperatorSince,
+      operatorRequestedAt: operatorRequestedAt is DateTime?
+          ? operatorRequestedAt
+          : this.operatorRequestedAt,
+      operatorRequestReason: operatorRequestReason is String?
+          ? operatorRequestReason
+          : this.operatorRequestReason,
       autoCleanupTtlSeconds: autoCleanupTtlSeconds is int?
           ? autoCleanupTtlSeconds
           : this.autoCleanupTtlSeconds,

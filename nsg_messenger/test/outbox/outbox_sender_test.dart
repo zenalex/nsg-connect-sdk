@@ -257,12 +257,197 @@ void main() {
     await sender.dispose();
     await store.close();
   });
+
+  // ─────────────────────────────── issue #246: зависший запрос ──
+
+  OutboxItem textItem(String txn, int createdAt) => OutboxItem(
+    clientTxnId: txn,
+    userId: 7,
+    roomId: 1,
+    kind: OutboxKind.text,
+    body: 'body-$txn',
+    createdAt: createdAt,
+  );
+
+  test('#246: sendMessage висит вечно → таймаут = транзиент (бэкофф), '
+      'следующая строка уходит в том же проходе', () async {
+    final store = await openStore();
+    final rpc = _FakeRpc()..hangSendOnce.add('hang');
+    final reports = <Map<String, String>?>[];
+    final sender = OutboxSender(
+      store: store,
+      rpc: rpc,
+      backoffSchedule: const [Duration(milliseconds: 1)],
+      directoryResolver: () async => outboxDir,
+      sendTimeout: const Duration(milliseconds: 50),
+      reportError: (e, st, {tags}) => reports.add(tags),
+    );
+
+    await store.enqueueOutbox(textItem('hang', 1));
+    await store.enqueueOutbox(textItem('next', 2));
+    // Без таймаута flush не вернулся бы НИКОГДА — ограничиваем сам тест.
+    await sender.flush().timeout(const Duration(seconds: 5));
+
+    expect(rpc.sentTxnIds, ['next'], reason: 'очередь не встала за висящим');
+    final rows = await store.outboxForRoom(1);
+    expect(rows, hasLength(1));
+    final hung = rows.single;
+    expect(hung.clientTxnId, 'hang');
+    expect(hung.status, OutboxStatus.pending, reason: 'не failed — бэкофф');
+    expect(hung.attempts, 1);
+    expect(hung.lastError, contains('sendMessage'));
+    expect(reports.single?['outbox_event'], 'step_timeout');
+    expect(reports.single?['outbox_step'], 'sendMessage');
+
+    // Поздний ответ брошенного запроса ничего не ломает и строку не трогает.
+    rpc.hungSends.single.completeError(TimeoutException('late'));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect((await store.outboxForRoom(1)).single.attempts, 1);
+
+    // Следующий проход досылает с тем же clientTxnId (дедуп — на сервере).
+    await sender.flush();
+    expect(rpc.sentTxnIds, ['next', 'hang']);
+    expect(await store.outboxForRoom(1), isEmpty);
+
+    await sender.dispose();
+    await store.close();
+  });
+
+  test('#246: uploadAttachment висит → таймаут загрузки, бэкофф, '
+      'следующая строка уходит', () async {
+    final store = await openStore();
+    final rpc = _FakeRpc()..hangNextUpload = true;
+    final sender = OutboxSender(
+      store: store,
+      rpc: rpc,
+      backoffSchedule: const [Duration(milliseconds: 1)],
+      directoryResolver: () async => outboxDir,
+      uploadBaseTimeout: const Duration(milliseconds: 50),
+    );
+    final f = File('${outboxDir.path}/big.bin');
+    await f.writeAsBytes([1, 2, 3]);
+    await store.enqueueOutbox(
+      OutboxItem(
+        clientTxnId: 'file',
+        userId: 7,
+        roomId: 1,
+        kind: OutboxKind.attachment,
+        body: 'big.bin',
+        msgType: 'm.file',
+        attachmentPath: f.path,
+        mimeType: 'application/octet-stream',
+        originalFilename: 'big.bin',
+        createdAt: 1,
+      ),
+    );
+    await store.enqueueOutbox(textItem('next', 2));
+
+    // Потолок загрузки = база + 1 с передачи (3 байта округляются вверх).
+    await sender.flush().timeout(const Duration(seconds: 5));
+
+    expect(rpc.sentTxnIds, ['next']);
+    final row = (await store.outboxForRoom(1)).single;
+    expect(row.clientTxnId, 'file');
+    expect(row.status, OutboxStatus.pending);
+    expect(row.attempts, 1);
+    expect(row.lastError, contains('uploadAttachment'));
+    expect(await f.exists(), isTrue, reason: 'файл ждёт повтора');
+
+    await sender.dispose();
+    await store.close();
+  });
+
+  test('#246: сторож — kick после долгого простоя бросает зависший дренаж, '
+      'новый проход досылает и висевшую, и следующую строку', () async {
+    final store = await openStore();
+    final rpc = _FakeRpc()..hangSendOnce.add('hang');
+    var now = DateTime(2026, 11, 14, 9);
+    final reports = <Map<String, String>?>[];
+    final sender = OutboxSender(
+      store: store,
+      rpc: rpc,
+      backoffSchedule: const [Duration(milliseconds: 1)],
+      directoryResolver: () async => outboxDir,
+      // Таймер таймаута «не тикает» (Mac спал) — спасает только сторож.
+      sendTimeout: const Duration(hours: 1),
+      drainWatchdog: const Duration(minutes: 3),
+      clock: () => now,
+      reportError: (e, st, {tags}) => reports.add(tags),
+    );
+    await store.enqueueOutbox(textItem('hang', 1));
+    await store.enqueueOutbox(textItem('next', 2));
+
+    final stale = sender.flush();
+    // Дождаться, пока старый проход повиснет на sendMessage.
+    while (rpc.hungSends.isEmpty) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+
+    // Пока простой не дорос до «таймаут шага + сторож» — переиспользуем.
+    now = now.add(const Duration(minutes: 30));
+    expect(identical(sender.flush(), stale), isTrue);
+    expect(reports, isEmpty);
+
+    // Проснулись через 2 часа: следующий kick бросает висящий проход.
+    now = now.add(const Duration(hours: 2));
+    await sender.flush().timeout(const Duration(seconds: 5));
+
+    expect(reports.single?['outbox_event'], 'drain_abandoned');
+    expect(reports.single?['outbox_step'], 'sendMessage');
+    expect(
+      rpc.sentTxnIds,
+      ['hang', 'next'],
+      reason: 'строка из `sending` вернулась в pending и ушла повторно',
+    );
+    expect(await store.outboxForRoom(1), isEmpty);
+
+    // Брошенный проход «оживает» с ошибкой — состояние не трогает
+    // (иначе вернул бы уже доставленную строку в бэкофф).
+    rpc.hungSends.single.completeError(TimeoutException('late'));
+    await stale.timeout(const Duration(seconds: 5));
+    expect(await store.outboxForRoom(1), isEmpty);
+    expect(rpc.sendCalls, 3);
+
+    await sender.dispose();
+    await store.close();
+  });
+
+  test('#246: строка, застрявшая в `sending` (процесс убит), уходит '
+      'после старта нового отправителя', () async {
+    final store = await openStore();
+    await store.enqueueOutbox(textItem('orphan', 1));
+    await store.markOutboxSending('orphan');
+    expect(
+      await store.outboxDue(DateTime.now().millisecondsSinceEpoch),
+      isEmpty,
+    );
+
+    final rpc = _FakeRpc();
+    final sender = makeSender(store, rpc);
+    await sender.flush();
+
+    expect(rpc.sentTxnIds, ['orphan']);
+    expect(await store.outboxForRoom(1), isEmpty);
+    await sender.dispose();
+    await store.close();
+  });
 }
 
 /// Минимальный fake [MessagesRpc] через noSuchMethod — реализуем только
 /// `sendMessage` / `uploadAttachment`, остальное не вызывается дренажом.
 class _FakeRpc implements MessagesRpc {
   Object? sendError;
+
+  /// **issue #246**: `sendMessage` для этих txn ОДИН раз «висит» — future,
+  /// который никто не завершит (как запрос в мёртвый keep-alive-сокет).
+  final Set<String> hangSendOnce = <String>{};
+
+  /// **issue #246**: следующий `uploadAttachment` висит вечно.
+  bool hangNextUpload = false;
+
+  /// Висящие запросы — тест может завершить их «поздно».
+  final List<Completer<MessengerMessage>> hungSends = [];
+  int sendCalls = 0;
   int uploadCount = 0;
   final List<String> sentBodies = [];
   final List<String> sentTxnIds = [];
@@ -276,6 +461,10 @@ class _FakeRpc implements MessagesRpc {
     required String originalFilename,
   }) async {
     uploadCount++;
+    if (hangNextUpload) {
+      hangNextUpload = false;
+      return Completer<AttachmentRef>().future;
+    }
     return AttachmentRef(
       mxcUrl: 'mxc://s/$originalFilename',
       mimeType: mimeType,
@@ -302,6 +491,12 @@ class _FakeRpc implements MessagesRpc {
     String? threadId,
     int? stickerId,
   }) async {
+    sendCalls++;
+    if (hangSendOnce.remove(clientTxnId)) {
+      final c = Completer<MessengerMessage>();
+      hungSends.add(c);
+      return c.future;
+    }
     if (sendError != null) throw sendError!;
     sentBodies.add(body);
     sentTxnIds.add(clientTxnId);

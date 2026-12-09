@@ -144,6 +144,27 @@ class _RoomActionSheetBody extends StatelessWidget {
                   );
                 },
               ),
+            // **issue #253**: закрепить наверху списка (per-user).
+            if (room.pinnedAt != null)
+              ListTile(
+                leading: const Icon(Icons.push_pin_outlined),
+                title: Text(l.roomActionUnpin),
+                onTap: () => _runOptimistic(
+                  context,
+                  'unpin',
+                  () => controller.unpinRoom(room.id),
+                ),
+              )
+            else
+              ListTile(
+                leading: const Icon(Icons.push_pin),
+                title: Text(l.roomActionPin),
+                onTap: () => _runOptimistic(
+                  context,
+                  'pin',
+                  () => controller.pinRoom(room.id),
+                ),
+              ),
             if (room.archived)
               ListTile(
                 leading: const Icon(Icons.unarchive_outlined),
@@ -162,6 +183,20 @@ class _RoomActionSheetBody extends StatelessWidget {
                   context,
                   'archive',
                   () => controller.archiveRoom(room.id),
+                ),
+              ),
+            // **Поддержка с ботом**: бот позвал человека — оператор может
+            // вернуть чат боту (снова «тихий» до следующей передачи).
+            if (room.roomType == RoomType.support &&
+                room.supportOperatorRequestedAt != null &&
+                room.supportViewerIsRequester != true)
+              ListTile(
+                leading: const Icon(Icons.smart_toy_outlined),
+                title: Text(l.roomActionReturnToBot),
+                onTap: () => _runOptimistic(
+                  context,
+                  'releaseSupportOperator',
+                  () => controller.releaseSupportOperator(room.id),
                 ),
               ),
             // **TASK75 §3**: «закрыть» support-чат у оператора — скрыть до
@@ -247,6 +282,14 @@ class _RoomActionSheetBody extends StatelessWidget {
     final l = NsgL10n.of(context);
     try {
       await action();
+    } on PinnedRoomsLimitException catch (e) {
+      // Не сбой, а правило: говорим его, в трекер не шлём.
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(l.roomPinLimitSnack(e.limit)),
+          duration: const Duration(seconds: 4),
+        ),
+      );
     } catch (e, st) {
       // Пользователь видит ошибку — трекер обязан видеть причину. Тут это
       // особенно дёшево потерять: update оптимистичный, local state уже

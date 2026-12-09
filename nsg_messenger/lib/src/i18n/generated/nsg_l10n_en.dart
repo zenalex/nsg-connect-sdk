@@ -126,6 +126,17 @@ class NsgL10nEn extends NsgL10n {
   String get roomActionMuteUntilTitle => 'Mute until';
 
   @override
+  String get roomActionPin => 'Pin to top';
+
+  @override
+  String get roomActionUnpin => 'Unpin';
+
+  @override
+  String roomPinLimitSnack(int limit) {
+    return 'You can pin up to $limit chats. Unpin one to pin another.';
+  }
+
+  @override
   String get roomActionArchive => 'Archive';
 
   @override
@@ -136,6 +147,9 @@ class NsgL10nEn extends NsgL10n {
 
   @override
   String get roomActionDismissSupport => 'Close (until reply)';
+
+  @override
+  String get roomActionReturnToBot => 'Return to bot';
 
   @override
   String get roomActionLeave => 'Leave chat';

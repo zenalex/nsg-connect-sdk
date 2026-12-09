@@ -10,6 +10,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
 import 'enums/participant_kind.dart' as _i2;
 
@@ -34,6 +35,7 @@ abstract class RoomMembership implements _i1.SerializableModel {
     this.customRoomName,
     this.writeBannedUntil,
     bool? dismissedUntilMessage,
+    this.pinnedAt,
   }) : role = role ?? 'member',
        archived = archived ?? false,
        unreadCount = unreadCount ?? 0,
@@ -55,6 +57,7 @@ abstract class RoomMembership implements _i1.SerializableModel {
     String? customRoomName,
     DateTime? writeBannedUntil,
     bool? dismissedUntilMessage,
+    DateTime? pinnedAt,
   }) = _RoomMembershipImpl;
 
   factory RoomMembership.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -92,6 +95,9 @@ abstract class RoomMembership implements _i1.SerializableModel {
           : _i1.BoolJsonExtension.fromJson(
               jsonSerialization['dismissedUntilMessage'],
             ),
+      pinnedAt: jsonSerialization['pinnedAt'] == null
+          ? null
+          : _i1.DateTimeJsonExtension.fromJson(jsonSerialization['pinnedAt']),
     );
   }
 
@@ -179,6 +185,11 @@ abstract class RoomMembership implements _i1.SerializableModel {
   /// support-списка. См. TASK75 §3.
   bool dismissedUntilMessage;
 
+  /// **issue #253**: чат закреплён у ЭТОГО пользователя наверху списка
+  /// (per-user, как mute/archive). Время закрепления — оно же порядок
+  /// закреплённых: «всегда в одном и том же порядке», новые — ниже.
+  DateTime? pinnedAt;
+
   /// Returns a shallow copy of this [RoomMembership]
   /// with some or all fields replaced by the given arguments.
   @_i1.useResult
@@ -198,6 +209,7 @@ abstract class RoomMembership implements _i1.SerializableModel {
     String? customRoomName,
     DateTime? writeBannedUntil,
     bool? dismissedUntilMessage,
+    DateTime? pinnedAt,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -219,6 +231,7 @@ abstract class RoomMembership implements _i1.SerializableModel {
       if (writeBannedUntil != null)
         'writeBannedUntil': writeBannedUntil?.toJson(),
       'dismissedUntilMessage': dismissedUntilMessage,
+      if (pinnedAt != null) 'pinnedAt': pinnedAt?.toJson(),
     };
   }
 
@@ -247,6 +260,7 @@ class _RoomMembershipImpl extends RoomMembership {
     String? customRoomName,
     DateTime? writeBannedUntil,
     bool? dismissedUntilMessage,
+    DateTime? pinnedAt,
   }) : super._(
          id: id,
          roomId: roomId,
@@ -263,6 +277,7 @@ class _RoomMembershipImpl extends RoomMembership {
          customRoomName: customRoomName,
          writeBannedUntil: writeBannedUntil,
          dismissedUntilMessage: dismissedUntilMessage,
+         pinnedAt: pinnedAt,
        );
 
   /// Returns a shallow copy of this [RoomMembership]
@@ -285,6 +300,7 @@ class _RoomMembershipImpl extends RoomMembership {
     Object? customRoomName = _Undefined,
     Object? writeBannedUntil = _Undefined,
     bool? dismissedUntilMessage,
+    Object? pinnedAt = _Undefined,
   }) {
     return RoomMembership(
       id: id is int? ? id : this.id,
@@ -309,6 +325,7 @@ class _RoomMembershipImpl extends RoomMembership {
           : this.writeBannedUntil,
       dismissedUntilMessage:
           dismissedUntilMessage ?? this.dismissedUntilMessage,
+      pinnedAt: pinnedAt is DateTime? ? pinnedAt : this.pinnedAt,
     );
   }
 }

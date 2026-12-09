@@ -27,6 +27,9 @@ export 'src/theme/glass_blur.dart'
 // **issue #48**: kGlassOffBackplate — подложка панелей в off-режиме.
 export 'src/theme/glass_effects.dart'
     show GlassEffects, GlassEffectsMode, GlassBackdrop, kGlassOffBackplate;
+// **issue #243**: «чернила» glass-интерфейса — белые в тёмных палитрах,
+// графитовые в белой. Вместо зашитых `Color(0x..FFFFFF)`.
+export 'src/theme/glass_ink.dart' show GlassInk, GlassInkContext;
 export 'src/theme/messenger_theme_scope.dart' show MessengerThemeScope;
 // **issue #43**: непрозрачный фон для всплывашек — в Glass-темах `surface`
 // прозрачный, и всё, что всплывает над лентой, надо красить явно.
@@ -376,6 +379,9 @@ export 'package:nsg_connect_client/nsg_connect_client.dart'
         // Push-test DTO (TASK61) — результат «Проверить пуш» (провайдеры +
         // число устройств + задержка).
         PushTestResult,
+        // TASK102 1б: связка учётки продукта (TaskTuner) с учёткой Chatista.
+        IdentityLinkPreview,
+        IdentityLinkResult,
         // TASK62: пользовательские папки чатов.
         ChatFolderView,
         // TASK63: организация контактов.

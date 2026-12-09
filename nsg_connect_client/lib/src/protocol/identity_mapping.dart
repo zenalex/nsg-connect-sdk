@@ -10,6 +10,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
 import 'enums/identity_provider.dart' as _i2;
 
@@ -35,6 +36,7 @@ abstract class IdentityMapping implements _i1.SerializableModel {
     required this.identityProviderKey,
     required this.externalUserId,
     required this.createdAt,
+    this.profileRole,
   });
 
   factory IdentityMapping({
@@ -46,6 +48,7 @@ abstract class IdentityMapping implements _i1.SerializableModel {
     required String identityProviderKey,
     required String externalUserId,
     required DateTime createdAt,
+    String? profileRole,
   }) = _IdentityMappingImpl;
 
   factory IdentityMapping.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -62,6 +65,7 @@ abstract class IdentityMapping implements _i1.SerializableModel {
       createdAt: _i1.DateTimeJsonExtension.fromJson(
         jsonSerialization['createdAt'],
       ),
+      profileRole: jsonSerialization['profileRole'] as String?,
     );
   }
 
@@ -84,6 +88,11 @@ abstract class IdentityMapping implements _i1.SerializableModel {
 
   DateTime createdAt;
 
+  /// Роль человека в продукте по последнему входу (claim `role`, для
+  /// Futbolista ещё `futbolista_organizer=true` → `organizer`). Показ в
+  /// инбоксе поддержки «Имя · Роль». null — продукт роль не сообщал.
+  String? profileRole;
+
   /// Returns a shallow copy of this [IdentityMapping]
   /// with some or all fields replaced by the given arguments.
   @_i1.useResult
@@ -96,6 +105,7 @@ abstract class IdentityMapping implements _i1.SerializableModel {
     String? identityProviderKey,
     String? externalUserId,
     DateTime? createdAt,
+    String? profileRole,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -109,6 +119,7 @@ abstract class IdentityMapping implements _i1.SerializableModel {
       'identityProviderKey': identityProviderKey,
       'externalUserId': externalUserId,
       'createdAt': createdAt.toJson(),
+      if (profileRole != null) 'profileRole': profileRole,
     };
   }
 
@@ -130,6 +141,7 @@ class _IdentityMappingImpl extends IdentityMapping {
     required String identityProviderKey,
     required String externalUserId,
     required DateTime createdAt,
+    String? profileRole,
   }) : super._(
          id: id,
          messengerUserId: messengerUserId,
@@ -139,6 +151,7 @@ class _IdentityMappingImpl extends IdentityMapping {
          identityProviderKey: identityProviderKey,
          externalUserId: externalUserId,
          createdAt: createdAt,
+         profileRole: profileRole,
        );
 
   /// Returns a shallow copy of this [IdentityMapping]
@@ -154,6 +167,7 @@ class _IdentityMappingImpl extends IdentityMapping {
     String? identityProviderKey,
     String? externalUserId,
     DateTime? createdAt,
+    Object? profileRole = _Undefined,
   }) {
     return IdentityMapping(
       id: id is int? ? id : this.id,
@@ -164,6 +178,7 @@ class _IdentityMappingImpl extends IdentityMapping {
       identityProviderKey: identityProviderKey ?? this.identityProviderKey,
       externalUserId: externalUserId ?? this.externalUserId,
       createdAt: createdAt ?? this.createdAt,
+      profileRole: profileRole is String? ? profileRole : this.profileRole,
     );
   }
 }

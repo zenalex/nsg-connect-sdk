@@ -176,6 +176,11 @@ class _CrmProposalCardState extends State<CrmProposalCard> {
     final l = NsgL10n.of(context);
     final ink = CrmGlassCard.ink(context);
     final lines = widget.body.split('\n');
+    // The server's plain-text title repeats the card header.
+    if (lines.length > 1 &&
+        lines.first.trim() == 'Предложение #${widget.proposalId}') {
+      lines.removeAt(0);
+    }
     final status = _accessDenied
         ? l.crmDenied
         : switch (_status) {
@@ -209,7 +214,13 @@ class _CrmProposalCardState extends State<CrmProposalCard> {
               _serverLine(line, ink),
             Divider(color: ink.withValues(alpha: .12)),
             // The renderer owns the final confirmation copy as well as the diff.
-            _serverLine(lines.last, ink),
+            SelectableText(
+              lines.last,
+              style: TextStyle(
+                color: ink.withValues(alpha: .7),
+                fontSize: 12.5,
+              ),
+            ),
             if (!_accessDenied && _expiresAt != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -258,9 +269,12 @@ class _CrmProposalCardState extends State<CrmProposalCard> {
 
   Widget _serverLine(String line, Color ink) {
     final arrow = line.indexOf(' → '), colon = line.indexOf(': ');
-    if (arrow < 0 || colon < 0 || colon >= arrow) {
+    // Field rows are indented by the server; entity headings are not.
+    final field =
+        colon > 0 && (line.startsWith('  ') || (arrow > 0 && colon < arrow));
+    if (!field) {
       return Padding(
-        padding: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.only(top: 6, bottom: 4),
         child: SelectableText(
           line,
           style: TextStyle(
@@ -277,9 +291,9 @@ class _CrmProposalCardState extends State<CrmProposalCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 80,
+            width: 112,
             child: Text(
-              line.substring(0, colon),
+              line.substring(0, colon).trim(),
               style: TextStyle(
                 fontSize: 13.5,
                 color: ink.withValues(alpha: .7),
@@ -291,7 +305,7 @@ class _CrmProposalCardState extends State<CrmProposalCard> {
             child: SelectableText.rich(
               TextSpan(
                 style: TextStyle(color: ink, fontSize: 13.5),
-                children: _line(line).skip(1).toList(),
+                children: _line(line, ink).skip(1).toList(),
               ),
             ),
           ),
@@ -300,15 +314,24 @@ class _CrmProposalCardState extends State<CrmProposalCard> {
     );
   }
 
-  List<InlineSpan> _line(String line) {
+  List<InlineSpan> _line(String line, Color ink) {
     final arrow = line.indexOf(' → ');
     final colon = line.indexOf(': ');
-    if (arrow < 0 || colon < 0 || colon >= arrow) return [TextSpan(text: line)];
+    if (colon < 0) return [TextSpan(text: line)];
+    if (arrow < 0 || colon >= arrow) {
+      return [
+        TextSpan(text: line.substring(0, colon + 2)),
+        TextSpan(text: line.substring(colon + 2)),
+      ];
+    }
     return [
       TextSpan(text: line.substring(0, colon + 2)),
       TextSpan(
         text: line.substring(colon + 2, arrow),
-        style: const TextStyle(decoration: TextDecoration.lineThrough),
+        style: TextStyle(
+          decoration: TextDecoration.lineThrough,
+          color: ink.withValues(alpha: .55),
+        ),
       ),
       const TextSpan(text: ' → '),
       TextSpan(

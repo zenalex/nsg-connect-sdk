@@ -151,6 +151,23 @@
   "@roomActionMuteUntilTitle": {
     "description": "TASK42: title secondary bottom-sheet с mute-durations (когда юзер выбрал Mute из главного sheet-а)."
   },
+  "roomActionPin": "Pin to top",
+  "@roomActionPin": {
+    "description": "issue #253: закрепить чат наверху списка (room-action-sheet)."
+  },
+  "roomActionUnpin": "Unpin",
+  "@roomActionUnpin": {
+    "description": "issue #253: открепить чат."
+  },
+  "roomPinLimitSnack": "You can pin up to {limit} chats. Unpin one to pin another.",
+  "@roomPinLimitSnack": {
+    "description": "issue #253: закреплённых чатов уже максимум.",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "roomActionArchive": "Archive",
   "@roomActionArchive": {
     "description": "TASK42: action в room-action-sheet. Скрывает чат с active-tab. Restore через unarchive в archived-tab."
@@ -166,6 +183,10 @@
   "roomActionDismissSupport": "Close (until reply)",
   "@roomActionDismissSupport": {
     "description": "TASK75: action в room-action-sheet для support-комнат. Оператор скрывает чат у себя до следующего сообщения заявителя (тикет не закрывается)."
+  },
+  "roomActionReturnToBot": "Return to bot",
+  "@roomActionReturnToBot": {
+    "description": "Support chat action: the bot asked for a human; operator hands the chat back to the bot."
   },
   "roomActionLeave": "Leave chat",
   "@roomActionLeave": {

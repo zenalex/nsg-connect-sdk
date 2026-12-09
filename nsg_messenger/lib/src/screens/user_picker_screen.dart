@@ -18,8 +18,8 @@ import 'package:nsg_connect_client/nsg_connect_client.dart';
 
 import '../i18n/generated/nsg_l10n.dart';
 import '../messenger_runtime.dart';
-import '../theme/overlay_surface.dart';
 import '../widgets/nsg_avatar_image.dart';
+import '../theme/glass_ink.dart';
 
 /// Открыть пикер и вернуть выбранного человека (или `null`).
 Future<RoomParticipant?> pickMessengerUser(
@@ -149,7 +149,7 @@ class UserPickerScreenState extends State<UserPickerScreen> {
                 prefixIcon: const Icon(Icons.search),
                 hintText: widget.searchHint ?? l.pulseMemberSearchHint,
                 border: const OutlineInputBorder(),
-                fillColor: kOverlaySurface,
+                fillColor: context.glass.overlaySurface,
               ),
             ),
           ),

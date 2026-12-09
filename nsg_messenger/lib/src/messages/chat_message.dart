@@ -624,6 +624,62 @@ class ChatMessage {
     localMimeType: localMimeType,
   );
 
+  /// **Issue #238**: применить правку, пришедшую с сервера (`messageUpdated`).
+  ///
+  /// [withEdit] меняет только текст и переносит прежние поля, разобранные из
+  /// content-а. Но правка заменяет content целиком (`m.new_content`), и после
+  /// перезагрузки сообщение собирается уже из него. Живой случай 06.11.2026:
+  /// бот выкаток правил свою статус-карточку, лента держала старую карточку,
+  /// а после перезапуска показывала новый текст. Поэтому поля, которые берутся
+  /// из content-а, пересобираем из нового content-а — экран сразу совпадает с
+  /// тем, что будет после перезагрузки.
+  ///
+  /// Если content-а в событии нет (или он не разбирается) — прежнее поведение:
+  /// без него о новой карточке судить не по чему, а стереть её зря хуже.
+  ChatMessage withServerEdit(MessengerMessage m) {
+    final edited = withEdit(
+      newBody: m.body,
+      editedAt: m.editedAt ?? m.serverTimestamp,
+    );
+    final content = _decodeContent(m);
+    if (content == null) return edited;
+    return ChatMessage(
+      clientTxnId: edited.clientTxnId,
+      matrixEventId: edited.matrixEventId,
+      crmProposalId: edited.crmProposalId,
+      crmEventDealId: edited.crmEventDealId,
+      senderMatrixUserId: edited.senderMatrixUserId,
+      senderMessengerUserId: edited.senderMessengerUserId,
+      body: edited.body,
+      msgType: edited.msgType,
+      serverTimestamp: edited.serverTimestamp,
+      threadId: edited.threadId,
+      threadReplyCount: edited.threadReplyCount,
+      taskStage: edited.taskStage,
+      taskKey: edited.taskKey,
+      taskTitle: edited.taskTitle,
+      taskThreadRootEventId: edited.taskThreadRootEventId,
+      taskUrl: edited.taskUrl,
+      replyToMessageId: edited.replyToMessageId,
+      status: edited.status,
+      attachment: edited.attachment,
+      editedAt: edited.editedAt,
+      deletedAt: edited.deletedAt,
+      mentionedMessengerUserIds: edited.mentionedMessengerUserIds,
+      senderDisplayName: edited.senderDisplayName,
+      albumId: edited.albumId,
+      forwardedFromName: edited.forwardedFromName,
+      forwardedFromMessengerUserId: edited.forwardedFromMessengerUserId,
+      forwardedSource: edited.forwardedSource,
+      statusCard: StatusCardData.tryParse(content),
+      sticker: edited.sticker,
+      sharedContact: SharedContactData.tryParse(content),
+      sharedContactList: SharedContactListData.tryParse(content),
+      localImageBytes: edited.localImageBytes,
+      localMimeType: edited.localMimeType,
+    );
+  }
+
   /// **TASK37**: применить delete — body cleared, `deletedAt`
   /// populated, attachment dropped. UI рисует tombstone.
   ChatMessage withDelete({required DateTime deletedAt}) => ChatMessage(

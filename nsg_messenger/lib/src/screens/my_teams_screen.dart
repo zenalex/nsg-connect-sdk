@@ -6,16 +6,10 @@ import '../i18n/generated/nsg_l10n.dart';
 import '../messenger_runtime.dart';
 import '../widgets/nsg_avatar_image.dart';
 import 'user_picker_screen.dart';
+import '../theme/glass_ink.dart';
 
 // Chatista Glass токены — те же, что в «Людях»: экран открывается оттуда,
 // и переход между ними не должен выглядеть переходом в другое приложение.
-const _bg = Color(0xFF1F1A15);
-const _fg = Color(0xF5FFFCF8);
-const _fgMuted = Color(0xB8FFFCF8);
-const _fgDim = Color(0x80FFFCF8);
-const _card = Color(0x14FFFFFF);
-const _border = Color(0x1FFFFFFF);
-const _divider = Color(0x17FFFFFF);
 
 /// **Свои команды пользователя** — этап 3 из
 /// `DESIGN_TEAMS_AND_CONTACT_SHARING.md`.
@@ -174,15 +168,15 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
     final l = NsgL10n.of(context);
     final list = _list;
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: context.glass.overlayBase,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: _fgMuted),
+        iconTheme: IconThemeData(color: context.glass.warm(0xB8)),
         title: Text(
           l.myTeamsTitle,
-          style: const TextStyle(
-            color: _fg,
+          style: TextStyle(
+            color: context.glass.warm(0xF5),
             fontSize: 17,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.3,
@@ -192,7 +186,10 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
           IconButton(
             key: const Key('myTeamsCreateButton'),
             tooltip: l.myTeamsCreate,
-            icon: const Icon(Icons.group_add_outlined, color: _fgMuted),
+            icon: Icon(
+              Icons.group_add_outlined,
+              color: context.glass.warm(0xB8),
+            ),
             onPressed: _create,
           ),
         ],
@@ -204,7 +201,7 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
                 children: [
                   Text(
                     l.myTeamsActionFailed,
-                    style: const TextStyle(color: _fgMuted),
+                    style: TextStyle(color: context.glass.warm(0xB8)),
                   ),
                   const SizedBox(height: 8),
                   FilledButton(onPressed: _load, child: Text(l.commonRetry)),
@@ -222,7 +219,10 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
                     padding: const EdgeInsets.fromLTRB(4, 0, 4, 14),
                     child: Text(
                       l.myTeamsHint,
-                      style: const TextStyle(color: _fgDim, fontSize: 12.5),
+                      style: TextStyle(
+                        color: context.glass.warm(0x80),
+                        fontSize: 12.5,
+                      ),
                     ),
                   ),
                   if (list.isEmpty)
@@ -230,7 +230,10 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: Text(
                         l.myTeamsEmpty,
-                        style: const TextStyle(color: _fgDim, fontSize: 13.5),
+                        style: TextStyle(
+                          color: context.glass.warm(0x80),
+                          fontSize: 13.5,
+                        ),
                       ),
                     )
                   else
@@ -238,11 +241,14 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
                     // ближайшем Material-предке, и цветной контейнер поверх
                     // него просто скрывал бы отклик на тап.
                     Material(
-                      color: _card,
+                      color: context.glass.ink(0x14),
                       clipBehavior: Clip.antiAlias,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
-                        side: const BorderSide(color: _border, width: 0.5),
+                        side: BorderSide(
+                          color: context.glass.ink(0x1F),
+                          width: 0.5,
+                        ),
                       ),
                       child: Column(
                         children: [
@@ -272,19 +278,19 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
         ListTile(
           leading: Icon(
             isOrg ? Icons.apartment_outlined : Icons.groups_outlined,
-            color: _fgMuted,
+            color: context.glass.warm(0xB8),
           ),
           title: Text(
             team.name,
-            style: const TextStyle(
-              color: _fg,
+            style: TextStyle(
+              color: context.glass.warm(0xF5),
               fontSize: 15.5,
               fontWeight: FontWeight.w500,
             ),
           ),
           subtitle: Text(
             subtitle,
-            style: const TextStyle(color: _fgDim, fontSize: 12.5),
+            style: TextStyle(color: context.glass.warm(0x80), fontSize: 12.5),
           ),
           onTap: () => _open(team),
           // Оргкоманде кнопок не рисуем вовсе: её состав правит админ
@@ -296,18 +302,24 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
               ? IconButton(
                   key: Key('myTeamsDelete_${team.id}'),
                   tooltip: l.myTeamsDelete,
-                  icon: const Icon(Icons.delete_outline, color: _fgDim),
+                  icon: Icon(
+                    Icons.delete_outline,
+                    color: context.glass.warm(0x80),
+                  ),
                   onPressed: () => _delete(team),
                 )
               : IconButton(
                   key: Key('myTeamsLeave_${team.id}'),
                   tooltip: l.myTeamsLeave,
-                  icon: const Icon(Icons.logout, color: _fgDim),
+                  icon: Icon(Icons.logout, color: context.glass.warm(0x80)),
                   onPressed: () => _leave(team),
                 ),
         ),
         if (!last)
-          const SizedBox(height: 0.5, child: ColoredBox(color: _divider)),
+          SizedBox(
+            height: 0.5,
+            child: ColoredBox(color: context.glass.ink(0x17)),
+          ),
       ],
     );
   }
@@ -416,15 +428,15 @@ class _TeamMembersScreenState extends State<TeamMembersScreen> {
     final l = NsgL10n.of(context);
     final members = _members;
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: context.glass.overlayBase,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: _fgMuted),
+        iconTheme: IconThemeData(color: context.glass.warm(0xB8)),
         title: Text(
           widget.team.name,
-          style: const TextStyle(
-            color: _fg,
+          style: TextStyle(
+            color: context.glass.warm(0xF5),
             fontSize: 17,
             fontWeight: FontWeight.w600,
           ),
@@ -434,7 +446,10 @@ class _TeamMembersScreenState extends State<TeamMembersScreen> {
             IconButton(
               key: const Key('myTeamsAddMemberButton'),
               tooltip: l.myTeamsMemberAdd,
-              icon: const Icon(Icons.person_add_alt_1, color: _fgMuted),
+              icon: Icon(
+                Icons.person_add_alt_1,
+                color: context.glass.warm(0xB8),
+              ),
               onPressed: _add,
             ),
         ],
@@ -450,7 +465,10 @@ class _TeamMembersScreenState extends State<TeamMembersScreen> {
                     // Предупреждение обязательно и ДО добавления: членство
                     // взаимно, и человек должен понимать это заранее.
                     l.myTeamsMemberAddWarning,
-                    style: const TextStyle(color: _fgDim, fontSize: 12.5),
+                    style: TextStyle(
+                      color: context.glass.warm(0x80),
+                      fontSize: 12.5,
+                    ),
                   ),
                 ),
                 if (members.isEmpty)
@@ -458,16 +476,22 @@ class _TeamMembersScreenState extends State<TeamMembersScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: Text(
                       l.myTeamsMembersEmpty,
-                      style: const TextStyle(color: _fgDim, fontSize: 13.5),
+                      style: TextStyle(
+                        color: context.glass.warm(0x80),
+                        fontSize: 13.5,
+                      ),
                     ),
                   )
                 else
                   Material(
-                    color: _card,
+                    color: context.glass.ink(0x14),
                     clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
-                      side: const BorderSide(color: _border, width: 0.5),
+                      side: BorderSide(
+                        color: context.glass.ink(0x1F),
+                        width: 0.5,
+                      ),
                     ),
                     child: Column(
                       children: [
@@ -481,8 +505,8 @@ class _TeamMembersScreenState extends State<TeamMembersScreen> {
                             ),
                             title: Text(
                               m.displayName ?? '#${m.messengerUserId}',
-                              style: const TextStyle(
-                                color: _fg,
+                              style: TextStyle(
+                                color: context.glass.warm(0xF5),
                                 fontSize: 15.5,
                               ),
                             ),
@@ -494,9 +518,9 @@ class _TeamMembersScreenState extends State<TeamMembersScreen> {
                                       'myTeamsRemove_${m.messengerUserId}',
                                     ),
                                     tooltip: l.myTeamsMemberRemove,
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.person_remove_outlined,
-                                      color: _fgDim,
+                                      color: context.glass.warm(0x80),
                                     ),
                                     onPressed: () => _remove(m),
                                   )

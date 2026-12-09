@@ -2050,10 +2050,9 @@ class MessagesController {
       return;
     }
     final updated = List<ChatMessage>.of(current.messages);
-    updated[idx] = existing.withEdit(
-      newBody: m.body,
-      editedAt: m.editedAt ?? m.serverTimestamp,
-    );
+    // Issue #238: из нового content-а пересобираются и карточки
+    // (статус/контакт) — иначе лента держит старую до перезагрузки.
+    updated[idx] = existing.withServerEdit(m);
     _state.value = current.copyWith(messages: updated);
   }
 

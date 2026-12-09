@@ -365,7 +365,7 @@ class MessageBubble extends StatelessWidget {
     // под ним нет текста.
     final rawBubble = isOwn
         ? colors.primaryContainer
-        : colors.surfaceContainerHighest;
+        : tokens.peerBubble ?? colors.surfaceContainerHighest;
     final ink = tokens.bubbleInk;
     // **issue #151**: стикер рисуется без пузыря — так его и ожидают
     // увидеть. Фон и отступы снимаем здесь, саму картинку рисует

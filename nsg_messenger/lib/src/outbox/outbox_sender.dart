@@ -44,6 +44,58 @@ const List<Duration> kOutboxBackoffSchedule = [
 /// `failed`, где в UI есть «повторить» и «удалить».
 const int kOutboxMaxAttempts = 50;
 
+/// **issue #246**: потолок одной попытки `sendMessage` (и CRM-активности).
+///
+/// Сервер отвечает за ~0,1 с, `Client(connectionTimeout: 8 с)` должен рвать
+/// мёртвый канал сам — но на macOS после сна / смены сети запрос висел
+/// ~10 минут (мёртвый keep-alive-сокет; сгенерированный `Client` висящий
+/// запрос не отменяет, см. `auth_retry.dart`). Без своего потолка такой
+/// `await` держал весь дренаж: очередь стояла, пузыри — «отправляется».
+const Duration kOutboxSendTimeout = Duration(seconds: 30);
+
+/// **issue #246**: базовый потолок `uploadAttachment` — к нему прибавляется
+/// время передачи файла на скорости [kOutboxMinUploadBytesPerSecond].
+const Duration kOutboxUploadBaseTimeout = Duration(seconds: 120);
+
+/// **issue #246**: худшая скорость загрузки, которую ещё считаем «живой»
+/// (32 КБ/с — слабый мобильный аплинк). 20 МБ → +640 с к базе.
+const int kOutboxMinUploadBytesPerSecond = 32 * 1024;
+
+/// **issue #246**: абсолютный потолок загрузки одного вложения.
+const Duration kOutboxUploadMaxTimeout = Duration(minutes: 20);
+
+/// **issue #246**: сторож дренажа. Если текущий шаг дренажа не продвинулся
+/// дольше «собственный таймаут шага + это значение», следующий
+/// [OutboxSender.kick] бросает зависший проход и запускает новый. Страховка
+/// поверх таймаутов шагов: ловит то, что они не покрывают (операции стора),
+/// и сон машины — таймеры Dart на сне стоят, а сторож меряет по настенным
+/// часам.
+const Duration kOutboxDrainWatchdog = Duration(minutes: 3);
+
+/// **issue #246**: шаг дренажа не уложился в свой потолок. Наследник
+/// [TimeoutException] — [isTransientSendError] считает его транзиентным,
+/// строка уходит в обычный бэкофф (failed — только по [kOutboxMaxAttempts]).
+class OutboxStepTimeout extends TimeoutException {
+  OutboxStepTimeout(this.step, Duration limit)
+    : super('outbox: шаг «$step» висит дольше ${limit.inSeconds} с', limit);
+
+  /// `sendMessage` | `uploadAttachment` | `crmActivity`.
+  final String step;
+}
+
+/// **issue #246**: дренаж брошен сторожем — какой шаг висел и сколько.
+/// Только для трекера (наружу не бросается).
+class OutboxDrainStalled implements Exception {
+  OutboxDrainStalled(this.step, this.stalledFor);
+
+  final String step;
+  final Duration stalledFor;
+
+  @override
+  String toString() =>
+      'OutboxDrainStalled: шаг «$step» без прогресса ${stalledFor.inSeconds} с';
+}
+
 /// **OUTBOX**: фоновый отправитель персистентной очереди исходящих.
 ///
 /// Синглтон рантайма (`runtime.outbox`). Один активный дренаж (re-entrancy
@@ -56,6 +108,19 @@ const int kOutboxMaxAttempts = 50;
 /// Windows/iOS): [start] на init, [kick] на enqueue/resume, периодический
 /// таймер (~20с) пока есть pending. Офлайн = RPC падает транзиентно → бэкофф
 /// → уйдёт при возврате сети.
+///
+/// **issue #246 — защита от вечного дренажа.** Каждый сетевой шаг попытки
+/// ограничен своим таймаутом ([kOutboxSendTimeout]; загрузка — по размеру
+/// файла). Таймаут = транзиент → бэкофф, и дренаж идёт к СЛЕДУЮЩЕЙ строке.
+/// Поверх — сторож ([kOutboxDrainWatchdog]): проход, застрявший без
+/// прогресса, следующий kick бросает. Брошенный проход опознаётся по
+/// поколению ([_generation]) и больше не трогает ни стор, ни таймеры; его
+/// строку, оставшуюся в `sending`, новый проход возвращает в `pending`.
+/// Поздний ответ брошенного запроса дубля не даёт: повтор идёт с тем же
+/// `clientTxnId`, а сервер (`MatrixMessageService.sendMessage`) шлёт в
+/// Matrix `PUT /send/m.room.message/{clientTxnId}` токеном того же
+/// пользователя — Synapse такой повтор дедуплицирует и возвращает уже
+/// созданный event.
 class OutboxSender {
   OutboxSender({
     required MessengerCacheStore store,
@@ -65,12 +130,30 @@ class OutboxSender {
     int? maxAttempts,
     Duration pollInterval = const Duration(seconds: 20),
     Future<Directory> Function()? directoryResolver,
+    Duration sendTimeout = kOutboxSendTimeout,
+    Duration uploadBaseTimeout = kOutboxUploadBaseTimeout,
+    Duration drainWatchdog = kOutboxDrainWatchdog,
+    this.reportError,
+    @visibleForTesting DateTime Function()? clock,
   }) : _store = store,
        _rpc = rpc,
        _backoff = backoffSchedule ?? kOutboxBackoffSchedule,
        _maxAttempts = maxAttempts ?? kOutboxMaxAttempts,
        _pollInterval = pollInterval,
-       _directoryResolver = directoryResolver ?? _defaultOutboxDir;
+       _directoryResolver = directoryResolver ?? _defaultOutboxDir,
+       _sendTimeout = sendTimeout,
+       _uploadBaseTimeout = uploadBaseTimeout,
+       _drainWatchdog = drainWatchdog,
+       _now = clock ?? DateTime.now;
+
+  /// **issue #246**: трекер (GlitchTip) для таймаутов шагов и брошенных
+  /// дренажей — чтобы «висит отправка» было видно не только по nginx.
+  final void Function(
+    Object error,
+    StackTrace? stack, {
+    Map<String, String>? tags,
+  })?
+  reportError;
 
   final MessengerCacheStore _store;
   final MessagesRpc _rpc;
@@ -98,8 +181,31 @@ class OutboxSender {
   final int _maxAttempts;
   final Duration _pollInterval;
   final Future<Directory> Function() _directoryResolver;
+  final Duration _sendTimeout;
+  final Duration _uploadBaseTimeout;
+  final Duration _drainWatchdog;
+
+  /// Настенные часы сторожа (тест подменяет — «прошло 5 минут сна»).
+  final DateTime Function() _now;
 
   Future<void>? _active;
+
+  /// **issue #246**: поколение дренажа. Растёт на каждый новый проход;
+  /// проход, чьё поколение уже не текущее, брошен сторожем и обязан молча
+  /// выйти, ничего не записав.
+  int _generation = 0;
+
+  /// **issue #246**: что делает текущий проход и с какого момента (настенные
+  /// часы — переживают сон машины). [_stepBudget] — собственный таймаут
+  /// шага: долгая честная загрузка не должна выглядеть зависанием.
+  String _step = 'idle';
+  DateTime _stepStartedAt = DateTime.now();
+  Duration _stepBudget = Duration.zero;
+
+  /// Строки в `sending`, не принадлежащие живому проходу (процесс убит
+  /// посреди отправки / проход брошен сторожем), надо вернуть в `pending`:
+  /// [MessengerCacheStore.outboxDue] видит только `pending`.
+  bool _recoverOrphans = true;
   bool _disposed = false;
   Timer? _timer;
   Timer? _retentionTimer;
@@ -206,22 +312,90 @@ class OutboxSender {
 
   /// Single active drain (re-entrancy lock): если проход уже идёт — вернуть
   /// его future (не запускать второй параллельно).
+  ///
+  /// **issue #246**: зависший проход (см. [_isStalled]) не переиспользуется —
+  /// бросаем его (поколение++) и запускаем свежий.
   Future<void> _ensureDrain() {
     if (_disposed) return Future<void>.value();
-    return _active ??= _runDrain().whenComplete(() => _active = null);
+    final active = _active;
+    if (active != null) {
+      if (!_isStalled()) return active;
+      _abandonStalledDrain();
+    }
+    final gen = ++_generation;
+    _enterStep('drain', Duration.zero);
+    late final Future<void> drain;
+    drain = _runDrain(gen).whenComplete(() {
+      if (identical(_active, drain)) _active = null;
+    });
+    _active = drain;
+    // Пока проход идёт — тикает поллер: даже если ни enqueue, ни resume не
+    // случится, сторож проверится на ближайшем тике.
+    _timer ??= Timer.periodic(_pollInterval, (_) => kick());
+    return drain;
   }
 
-  Future<void> _runDrain() async {
+  bool _isStale(int gen) => _disposed || gen != _generation;
+
+  void _enterStep(String step, Duration budget) {
+    _step = step;
+    _stepBudget = budget;
+    _stepStartedAt = _now();
+  }
+
+  bool _isStalled() =>
+      _now().difference(_stepStartedAt) > _stepBudget + _drainWatchdog;
+
+  void _abandonStalledDrain() {
+    final error = OutboxDrainStalled(_step, _now().difference(_stepStartedAt));
+    if (kDebugMode) debugPrint('[OutboxSender] $error — перезапускаю дренаж');
+    _report(error, StackTrace.current, {
+      'source': 'outbox',
+      'outbox_event': 'drain_abandoned',
+      'outbox_step': _step,
+    });
+    // Старый проход перестаёт быть текущим на `++_generation` в
+    // [_ensureDrain] — дальше он ничего не пишет. Его строка осталась в
+    // `sending` — новый проход вернёт её в `pending`.
+    _active = null;
+    _recoverOrphans = true;
+  }
+
+  void _report(Object error, StackTrace? st, Map<String, String> tags) {
+    try {
+      reportError?.call(error, st, tags: tags);
+    } catch (_) {
+      // Трекер не имеет права ронять отправку.
+    }
+  }
+
+  /// **issue #246**: сетевой шаг с потолком. Поздний результат/ошибку
+  /// брошенного запроса `Future.timeout` поглощает сам.
+  Future<T> _guard<T>(String step, Duration limit, Future<T> Function() run) {
+    _enterStep(step, limit);
+    return run().timeout(
+      limit,
+      onTimeout: () => throw OutboxStepTimeout(step, limit),
+    );
+  }
+
+  Future<void> _runDrain(int gen) async {
     // Каждый due-item обрабатываем НЕ БОЛЕЕ одного раза за проход: после
     // транзиентной ошибки бэкофф может оказаться в прошлом (короткий),
     // и без этого гарда мы бы крутили тот же item в бесконечном цикле.
     // Повторная попытка — на следующий kick / тик таймера.
     final attempted = <String>{};
     try {
+      if (_recoverOrphans) {
+        _recoverOrphans = false;
+        await _store.resetOutboxSendingToPending();
+        if (_isStale(gen)) return;
+      }
       await _store.purgeFailedCrmActivities(
         DateTime.now().millisecondsSinceEpoch,
       );
-      while (!_disposed) {
+      while (!_isStale(gen)) {
+        _enterStep('drain', Duration.zero);
         final now = DateTime.now().millisecondsSinceEpoch;
         final due = await _store.outboxDue(now);
         OutboxItem? next;
@@ -233,39 +407,56 @@ class OutboxSender {
         }
         if (next == null) break;
         attempted.add(next.clientTxnId);
-        await _sendOne(next);
+        await _sendOne(next, gen);
       }
     } catch (e, st) {
       if (kDebugMode) debugPrint('[OutboxSender] drain error: $e\n$st');
     }
+    if (_isStale(gen)) return;
+    _enterStep('idle', Duration.zero);
     await _rescheduleTimer();
   }
 
-  Future<void> _sendOne(OutboxItem item) async {
+  Future<void> _sendOne(OutboxItem item, int gen) async {
     await _store.markOutboxSending(item.clientTxnId);
+    if (_isStale(gen)) return;
     try {
       if (item.kind == OutboxKind.crmActivity) {
         final send = sendCrmActivity;
         if (send == null) throw StateError('CRM sender unavailable');
-        await send(item);
+        await _guard('crmActivity', _sendTimeout, () => send(item));
       } else if (item.isAttachment) {
-        await _sendAttachment(item);
+        await _sendAttachment(item, gen);
       } else {
-        await _rpc.sendMessage(
-          roomId: item.roomId,
-          body: item.body,
-          msgType: item.msgType,
-          clientTxnId: item.clientTxnId,
-          mentionedMessengerUserIds: item.mentionedMessengerUserIds,
-          replyToMatrixEventId: item.replyToMatrixEventId,
+        await _guard(
+          'sendMessage',
+          _sendTimeout,
+          () => _rpc.sendMessage(
+            roomId: item.roomId,
+            body: item.body,
+            msgType: item.msgType,
+            clientTxnId: item.clientTxnId,
+            mentionedMessengerUserIds: item.mentionedMessengerUserIds,
+            replyToMatrixEventId: item.replyToMatrixEventId,
+          ),
         );
       }
+      // Брошен сторожем, пока ждали ответа: строкой уже владеет новый
+      // проход (его повтор с тем же clientTxnId сервер дедуплицирует).
+      if (_isStale(gen)) return;
       // Success → удалить файл + строку. Реальное событие приедет через
       // sync и промоутит pending-пузырь по clientTxnId.
       await _deleteFileFor(item);
       await _store.deleteOutbox(item.clientTxnId);
     } catch (e, st) {
-      if (_disposed) return;
+      if (_isStale(gen)) return;
+      if (e is OutboxStepTimeout) {
+        _report(e, st, {
+          'source': 'outbox',
+          'outbox_event': 'step_timeout',
+          'outbox_step': e.step,
+        });
+      }
       final attempts = item.attempts + 1;
       // Лимит бьётся ОТДЕЛЬНО от классификации: ошибка может быть честно
       // транзиентной, но если мы долбимся полдня — это уже не «сеть моргнула»,
@@ -321,29 +512,51 @@ class OutboxSender {
     }
   }
 
-  Future<void> _sendAttachment(OutboxItem item) async {
+  Future<void> _sendAttachment(OutboxItem item, int gen) async {
     final path = item.attachmentPath;
     if (path == null) {
       throw StateError('outbox attachment без attachmentPath');
     }
     final bytes = await File(path).readAsBytes();
-    final ref = await _rpc.uploadAttachment(
-      bytes: ByteData.sublistView(bytes),
-      mimeType: (item.mimeType != null && item.mimeType!.isNotEmpty)
-          ? item.mimeType!
-          : 'application/octet-stream',
-      originalFilename: item.originalFilename ?? 'file',
+    // Повтор после таймаута загрузит файл заново — в Synapse останется
+    // осиротевший media, но сообщение одно (sendMessage идёт с clientTxnId).
+    final ref = await _guard(
+      'uploadAttachment',
+      _uploadTimeoutFor(bytes.lengthInBytes),
+      () => _rpc.uploadAttachment(
+        bytes: ByteData.sublistView(bytes),
+        mimeType: (item.mimeType != null && item.mimeType!.isNotEmpty)
+            ? item.mimeType!
+            : 'application/octet-stream',
+        originalFilename: item.originalFilename ?? 'file',
+      ),
     );
-    await _rpc.sendMessage(
-      roomId: item.roomId,
-      body: ref.originalFilename,
-      msgType: matrixMsgTypeForMime(ref.mimeType),
-      clientTxnId: item.clientTxnId,
-      attachment: ref,
-      albumId: item.albumId,
-      mentionedMessengerUserIds: item.mentionedMessengerUserIds,
-      replyToMatrixEventId: item.replyToMatrixEventId,
+    // Брошен сторожем, пока грузили: второй шаг — уже не наш.
+    if (_isStale(gen)) return;
+    await _guard(
+      'sendMessage',
+      _sendTimeout,
+      () => _rpc.sendMessage(
+        roomId: item.roomId,
+        body: ref.originalFilename,
+        msgType: matrixMsgTypeForMime(ref.mimeType),
+        clientTxnId: item.clientTxnId,
+        attachment: ref,
+        albumId: item.albumId,
+        mentionedMessengerUserIds: item.mentionedMessengerUserIds,
+        replyToMatrixEventId: item.replyToMatrixEventId,
+      ),
     );
+  }
+
+  /// **issue #246**: потолок загрузки — база + передача на минимальной
+  /// «живой» скорости, но не больше [kOutboxUploadMaxTimeout].
+  Duration _uploadTimeoutFor(int sizeBytes) {
+    final transfer = Duration(
+      seconds: (sizeBytes / kOutboxMinUploadBytesPerSecond).ceil(),
+    );
+    final total = _uploadBaseTimeout + transfer;
+    return total > kOutboxUploadMaxTimeout ? kOutboxUploadMaxTimeout : total;
   }
 
   Duration _backoffFor(int attempts) {

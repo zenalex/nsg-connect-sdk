@@ -128,6 +128,17 @@ class NsgL10nRu extends NsgL10n {
   String get roomActionMuteUntilTitle => 'Заглушить до';
 
   @override
+  String get roomActionPin => 'Закрепить';
+
+  @override
+  String get roomActionUnpin => 'Открепить';
+
+  @override
+  String roomPinLimitSnack(int limit) {
+    return 'Закрепить можно до $limit чатов. Открепите один, чтобы закрепить другой.';
+  }
+
+  @override
   String get roomActionArchive => 'В архив';
 
   @override
@@ -138,6 +149,9 @@ class NsgL10nRu extends NsgL10n {
 
   @override
   String get roomActionDismissSupport => 'Закрыть (до ответа)';
+
+  @override
+  String get roomActionReturnToBot => 'Вернуть боту';
 
   @override
   String get roomActionLeave => 'Покинуть чат';

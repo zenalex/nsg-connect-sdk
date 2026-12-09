@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nsg_messenger/src/messages/message_composer.dart';
 import 'package:nsg_connect_client/nsg_connect_client.dart';
 import 'package:nsg_messenger/src/i18n/generated/nsg_l10n.dart';
 import 'package:nsg_messenger/src/messages/chat_message.dart';
@@ -250,6 +251,37 @@ void main() {
     // открывала сама себя.
     expect(find.byKey(const Key('threadLink')), findsNothing);
   });
+
+  testWidgets(
+    'TASK102: встроенный тред — без своей шапки, лента и композер есть',
+    (tester) async {
+      final rpc = _FakeRpc()
+        ..threadPage = [
+          _msg(eventId: 'r1', body: 'посмотрю завтра', threadId: _root),
+          _msg(eventId: _root, body: 'FB-641 Не грузятся фото'),
+        ];
+      final controller = make(rpc, threadRootEventId: _root);
+
+      await tester.pumpWidget(
+        wrap(
+          ThreadScreen(
+            roomId: _room,
+            threadRootEventId: _root,
+            title: 'Не грузятся фото',
+            embedded: true,
+            controllerOverride: controller,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(AppBar), findsNothing);
+      expect(find.text('Не грузятся фото'), findsNothing);
+      expect(find.text('посмотрю завтра'), findsOneWidget);
+      expect(find.byType(MessageComposer), findsOneWidget);
+    },
+  );
 
   // ── issue #99: шапка треда должна называть задачу ────────────────────
   //

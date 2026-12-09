@@ -307,6 +307,24 @@ abstract class NsgL10n {
   /// **'Mute until'**
   String get roomActionMuteUntilTitle;
 
+  /// issue #253: закрепить чат наверху списка (room-action-sheet).
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to top'**
+  String get roomActionPin;
+
+  /// issue #253: открепить чат.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get roomActionUnpin;
+
+  /// issue #253: закреплённых чатов уже максимум.
+  ///
+  /// In en, this message translates to:
+  /// **'You can pin up to {limit} chats. Unpin one to pin another.'**
+  String roomPinLimitSnack(int limit);
+
   /// TASK42: action в room-action-sheet. Скрывает чат с active-tab. Restore через unarchive в archived-tab.
   ///
   /// In en, this message translates to:
@@ -330,6 +348,12 @@ abstract class NsgL10n {
   /// In en, this message translates to:
   /// **'Close (until reply)'**
   String get roomActionDismissSupport;
+
+  /// Support chat action: the bot asked for a human; operator hands the chat back to the bot.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to bot'**
+  String get roomActionReturnToBot;
 
   /// TASK42: destructive action в room-action-sheet. Покидает Matrix room + удаляет local membership. Открывает confirm-dialog.
   ///

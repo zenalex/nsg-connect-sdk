@@ -56,9 +56,18 @@ import 'package:flutter/scheduler.dart';
 /// внутри offscreen-картинки ровно так же, как считался внутри `saveLayer`
 /// на экране — тот же порядок операций, тот же результат.
 class GlassBackground extends StatefulWidget {
-  const GlassBackground({super.key, this.palette = GlassPalette.sunset});
+  const GlassBackground({
+    super.key,
+    this.palette = GlassPalette.sunset,
+    this.flat = false,
+  });
 
   final GlassPalette palette;
+
+  /// Issue #242: «без засветки» — ровная заливка базовым цветом палитры,
+  /// без светлых пятен. Пятна внизу экрана лежат прямо под свежими
+  /// сообщениями и полем ввода, и при ярком свете текст на них не читается.
+  final bool flat;
 
   @override
   State<GlassBackground> createState() => _GlassBackgroundState();
@@ -69,6 +78,7 @@ class _GlassBackgroundState extends State<GlassBackground> {
   Size? _imageSize;
   double? _imageDpr;
   GlassPalette? _imagePalette;
+  bool? _imageFlat;
 
   @override
   void dispose() {
@@ -86,6 +96,7 @@ class _GlassBackgroundState extends State<GlassBackground> {
     final fresh =
         _image != null &&
         _imagePalette == widget.palette &&
+        _imageFlat == widget.flat &&
         _imageSize == size &&
         _imageDpr == dpr;
     if (fresh) return;
@@ -106,6 +117,7 @@ class _GlassBackgroundState extends State<GlassBackground> {
       _imageSize = size;
       _imageDpr = dpr;
       _imagePalette = widget.palette;
+      _imageFlat = widget.flat;
     } catch (_) {
       // Растеризация недоступна (например, в widget-тестах без GPU) —
       // рисуем напрямую. Медленнее, но корректно.
@@ -125,7 +137,8 @@ class _GlassBackgroundState extends State<GlassBackground> {
 
   @override
   Widget build(BuildContext context) {
-    final spec = _GlassPaletteSpec.forPalette(widget.palette);
+    final base = _GlassPaletteSpec.forPalette(widget.palette);
+    final spec = widget.flat ? base.withoutBlobs() : base;
     final dpr = MediaQuery.devicePixelRatioOf(context);
     return RepaintBoundary(
       child: LayoutBuilder(
@@ -171,8 +184,11 @@ class _CachedWallpaperPainter extends CustomPainter {
   }
 }
 
-/// 4 wallpaper presets matching Claude Design `GLASS_PALETTES`.
-enum GlassPalette { sunset, oceanic, aurora, ember }
+/// Wallpaper presets: 4 из Claude Design `GLASS_PALETTES` + `midnight`
+/// (issue #242: нецветная чёрная тема — однотонный почти чёрный фон) +
+/// `paper` (issue #243: нецветная белая тема — однотонный почти белый фон;
+/// единственная СВЕТЛАЯ палитра, см. `ChatistaTheme.glassPaper`).
+enum GlassPalette { sunset, oceanic, aurora, ember, midnight, paper }
 
 class _GlassPaletteSpec {
   const _GlassPaletteSpec({
@@ -185,8 +201,23 @@ class _GlassPaletteSpec {
   final Color accent;
   final List<_BlobSpec> blobs;
 
+  _GlassPaletteSpec withoutBlobs() =>
+      _GlassPaletteSpec(base: base, accent: accent, blobs: const []);
+
   static _GlassPaletteSpec forPalette(GlassPalette p) {
     switch (p) {
+      case GlassPalette.midnight:
+        return const _GlassPaletteSpec(
+          base: Color(0xFF0A0A0C),
+          accent: Color(0xFFD6DAE0),
+          blobs: [],
+        );
+      case GlassPalette.paper:
+        return const _GlassPaletteSpec(
+          base: Color(0xFFF2F2F4),
+          accent: Color(0xFF2E3138),
+          blobs: [],
+        );
       case GlassPalette.sunset:
         return const _GlassPaletteSpec(
           base: Color(0xFF2A1428),
@@ -319,6 +350,8 @@ class _WallpaperPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // 1. Solid base color (deep aubergine / navy / indigo / crimson).
     canvas.drawRect(Offset.zero & size, Paint()..color = spec.base);
+    // Однотонные обои (#242): ни пятен, ни лишнего saveLayer.
+    if (spec.blobs.isEmpty) return;
 
     // 2. Blob radius scales to viewport so blobs fill the screen
     //    proportionally on both phone-sized (~390px) and desktop windows

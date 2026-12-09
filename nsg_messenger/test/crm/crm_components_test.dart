@@ -63,6 +63,28 @@ void main() {
     );
     await t.pumpWidget(const SizedBox());
   });
+  testWidgets('proposal drops the repeated title and lays out new values', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      fixture.host(
+        CrmProposalCard(
+          proposalId: 22,
+          eventId: 'test-event',
+          body:
+              'Предложение #22\nКомпания «Тест Арена» (создание)\n  Вид: клуб\nСделка «Пилот» · Тест Арена (смена этапа)\n  Этап: контакт → встреча\nCONFIRM',
+          readStatus: (_) async => {'status': 'proposed'},
+          reply: (_, event) async {},
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Предложение #22'), findsNothing);
+    expect(find.text('ПРЕДЛОЖЕНИЕ №22'), findsOneWidget);
+    expect(find.text('Вид'), findsOneWidget);
+    expect(find.text('Этап'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
   testWidgets('custom CRM header clears the phone system status bar', (
     t,
   ) async {

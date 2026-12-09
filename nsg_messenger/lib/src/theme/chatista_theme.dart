@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../widgets/glass_background.dart' show GlassPalette;
+import 'glass_ink.dart';
 import 'nsg_messenger_theme.dart';
 
 /// **CHATista — warm/artisanal theme preset** ("barista of chat").
@@ -106,7 +107,18 @@ class ChatistaTheme {
   /// Ember palette — dark red → amber → orange, accent `#E0682E`.
   static NsgMessengerTheme glassEmber() => _buildGlass(GlassPalette.ember);
 
+  /// Midnight (issue #242) — нецветная чёрная тема: однотонный почти
+  /// чёрный фон, серебристый акцент. Для чтения на ярком свету.
+  static NsgMessengerTheme glassMidnight() =>
+      _buildGlass(GlassPalette.midnight);
+
+  /// Paper (issue #243) — нецветная БЕЛАЯ тема: однотонный почти белый
+  /// фон, графитовый акцент, тёмные чернила. Единственная светлая
+  /// glass-тема — см. [_buildGlassLight].
+  static NsgMessengerTheme glassPaper() => _buildGlass(GlassPalette.paper);
+
   static NsgMessengerTheme _buildGlass(GlassPalette palette) {
+    if (palette == GlassPalette.paper) return _buildGlassLight();
     // Accent extracted from palette spec to keep single source of truth
     // with GlassBackground; kept inline here to avoid leaking the spec
     // type to consumers.
@@ -115,6 +127,8 @@ class ChatistaTheme {
       GlassPalette.oceanic => const Color(0xFF5BB8A8),
       GlassPalette.aurora => const Color(0xFFA65BD8),
       GlassPalette.ember => const Color(0xFFE0682E),
+      GlassPalette.midnight => const Color(0xFFD6DAE0),
+      GlassPalette.paper => throw StateError('paper — _buildGlassLight'),
     };
     const transparent = Color(0x00000000);
     // White with varying alpha — matches design tokens fg / fgSoft /
@@ -186,6 +200,8 @@ class ChatistaTheme {
       GlassPalette.oceanic => const Color(0xFF0F1F38),
       GlassPalette.aurora => const Color(0xFF13092E),
       GlassPalette.ember => const Color(0xFF2A0F0F),
+      GlassPalette.midnight => const Color(0xFF0A0A0C),
+      GlassPalette.paper => throw StateError('paper — _buildGlassLight'),
     };
     final bubbleTokens = NsgMessageBubbleTokens(
       bubbleInk: paletteInk,
@@ -222,6 +238,96 @@ class ChatistaTheme {
       colorScheme: colorScheme,
       bubbleTokens: bubbleTokens,
       roomTileTokens: roomTileTokens,
+      glassInk: GlassInk.dark,
+    );
+  }
+
+  /// **Белая glass-тема (issue #243).**
+  ///
+  /// Та же раскладка, что у тёмных glass-тем (прозрачные поверхности поверх
+  /// [GlassBackground], стеклянные плашки), но с обратной полярностью:
+  /// чернила — графит, плашки — графит под малой альфой, всплывашки —
+  /// белые. Brightness.light, поэтому системные иконки статус-бара,
+  /// курсор, ripple и Typography переключаются сами.
+  ///
+  /// Пузыри: чужой — белый на светло-сером фоне ([NsgMessageBubbleTokens
+  /// .peerBubble]), свой — светлый графитовый тинт. Оба непрозрачные и с
+  /// тёмным текстом.
+  static NsgMessengerTheme _buildGlassLight() {
+    const accent = Color(0xFF2E3138);
+    const base = GlassInk.light;
+    const transparent = Color(0x00000000);
+    final ink = base.inkBase;
+    final colorScheme = ColorScheme.light(
+      primary: accent,
+      onPrimary: const Color(0xFFFFFFFF),
+      // Свой пузырь, выбранная реакция, активные чипы: светлый графитовый
+      // тинт с тёмным текстом.
+      primaryContainer: const Color(0xFFDCDFE5),
+      onPrimaryContainer: ink.withAlpha(0xF5),
+      secondary: accent,
+      onSecondary: const Color(0xFFFFFFFF),
+      secondaryContainer: ink.withAlpha(0x0F),
+      onSecondaryContainer: ink.withAlpha(0xF5),
+      surface: transparent,
+      onSurface: ink.withAlpha(0xE6),
+      surfaceContainerHighest: ink.withAlpha(0x14),
+      surfaceContainerHigh: ink.withAlpha(0x12),
+      surfaceContainer: ink.withAlpha(0x0A),
+      surfaceContainerLow: ink.withAlpha(0x0A),
+      surfaceContainerLowest: transparent,
+      onSurfaceVariant: ink.withAlpha(0x9E),
+      outline: ink.withAlpha(0x24),
+      outlineVariant: ink.withAlpha(0x14),
+      // Онлайн-индикатор: тёмнее мятного тёмных тем, иначе на белом не
+      // виден.
+      tertiary: const Color(0xFF2E9E4F),
+      onTertiary: const Color(0xFFFFFFFF),
+      error: const Color(0xFFC62828),
+      onError: const Color(0xFFFFFFFF),
+      // Снекбар — тёмная плашка со светлым текстом, как в любой светлой
+      // теме Material.
+      inverseSurface: const Color(0xFF2B2D33),
+      onInverseSurface: const Color(0xF5FFFFFF),
+      inversePrimary: const Color(0xFFD6DAE0),
+    );
+
+    const bubbleTokens = NsgMessageBubbleTokens(
+      // Под пузырь — белый: свой тинт и так непрозрачный, а чужой задан
+      // явно через peerBubble.
+      bubbleInk: Color(0xFFFFFFFF),
+      peerBubble: Color(0xFFFFFFFF),
+      radiusOwn: BorderRadius.only(
+        topLeft: Radius.circular(22),
+        topRight: Radius.circular(22),
+        bottomLeft: Radius.circular(22),
+        bottomRight: Radius.circular(6),
+      ),
+      radiusPeer: BorderRadius.only(
+        topLeft: Radius.circular(22),
+        topRight: Radius.circular(22),
+        bottomLeft: Radius.circular(6),
+        bottomRight: Radius.circular(22),
+      ),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      maxWidthFraction: 0.78,
+      statusIconSize: 11,
+      interBubbleSpacing: 6,
+      composerPadding: EdgeInsets.fromLTRB(10, 8, 10, 32),
+    );
+
+    const roomTileTokens = NsgRoomTileTokens(
+      avatarSize: 50,
+      unreadBadgeSize: 20,
+      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      titleSubtitleSpacing: 2,
+    );
+
+    return NsgMessengerTheme(
+      colorScheme: colorScheme,
+      bubbleTokens: bubbleTokens,
+      roomTileTokens: roomTileTokens,
+      glassInk: base,
     );
   }
 

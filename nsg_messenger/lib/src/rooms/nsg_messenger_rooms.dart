@@ -1472,6 +1472,20 @@ class NsgMessengerRooms {
     _detailsCache.remove(roomId);
   }
 
+  /// **issue #253**: закрепить / открепить чат наверху списка (per-user).
+  /// Сверх лимита сервер бросает `PinnedRoomsLimitException`.
+  Future<void> setRoomPinned(int roomId, {required bool pinned}) async {
+    final messenger = MessengerRuntime.instance.client.messenger;
+    await withAuthRetry(
+      () => pinned
+          ? messenger.pinRoom(roomId: roomId)
+          : messenger.unpinRoom(roomId: roomId),
+      MessengerRuntime.instance.sessionManager,
+    );
+    _listEntry = null;
+    _detailsCache.remove(roomId);
+  }
+
   /// **TASK75 §3**: «закрыть» support-чат у текущего оператора — скрыть до
   /// следующего сообщения заявителя (per-user `dismissedUntilMessage`).
   /// Тикет/комната не закрываются. Возврат — реактивно: сервер на
@@ -1481,6 +1495,20 @@ class NsgMessengerRooms {
   Future<void> dismissRoom(int roomId) async {
     await withAuthRetry(
       () => MessengerRuntime.instance.client.messenger.dismissRoom(
+        roomId: roomId,
+      ),
+      MessengerRuntime.instance.sessionManager,
+    );
+    _listEntry = null;
+    _detailsCache.remove(roomId);
+  }
+
+  /// **Поддержка с ботом**: вернуть support-чат боту — снять пометку
+  /// «ждёт человека». Вызывает оператор команды поддержки продукта.
+  /// Остальным операторам сервер сам пришлёт `roomMembershipUpdated`.
+  Future<void> releaseSupportOperator(int roomId) async {
+    await withAuthRetry(
+      () => MessengerRuntime.instance.client.messenger.releaseSupportOperator(
         roomId: roomId,
       ),
       MessengerRuntime.instance.sessionManager,

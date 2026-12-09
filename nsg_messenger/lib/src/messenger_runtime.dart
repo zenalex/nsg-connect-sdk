@@ -22,6 +22,7 @@ import 'bots/nsg_messenger_bot_catalog.dart';
 import 'bots/nsg_messenger_my_bots.dart';
 import 'integrations/nsg_messenger_integrations.dart';
 import 'messages/link_preview_store.dart';
+import 'messages/attachments/mxc_image_provider.dart' show MxcImageProvider;
 import 'messages/messages_rpc.dart';
 import 'outbox/outbox_sender.dart';
 import 'pulse/nsg_messenger_pulse.dart';
@@ -119,6 +120,8 @@ class MessengerRuntime with WidgetsBindingObserver {
   // (web / host отключил / ошибка) — тогда share падает обратно в прямой
   // RPC-путь (см. share_intake.dart).
   OutboxSender? _outbox;
+  // **issue #246**: kick очереди при восстановлении realtime-канала.
+  StreamSubscription<MessengerConnectionState>? _outboxConnSub;
   // **TASK55 итер.1**: периодический presence-heartbeat (только в
   // foreground; троттл серверной записи — в PresenceService).
   Timer? _presenceTimer;
@@ -1035,9 +1038,24 @@ class MessengerRuntime with WidgetsBindingObserver {
               item.clientTxnId,
             );
           },
+          // **issue #246**: таймауты шагов и брошенные дренажи — в трекер.
+          reportError: reportError,
         );
         _outbox = sender;
         sender.start();
+        // **issue #246**: смена сети / пробуждение. connectivity_plus
+        // выключен (см. init), поэтому сигнал «сеть вернулась» — переход
+        // realtime-канала в `healthy` после разрыва: будим очередь сразу, не
+        // дожидаясь тика бэкоффа.
+        await _outboxConnSub?.cancel();
+        var wasHealthy =
+            (_eventBus?.connectionState ?? MessengerConnectionState.healthy) ==
+            MessengerConnectionState.healthy;
+        _outboxConnSub = _eventBus?.connectionStateStream.listen((state) {
+          final healthy = state == MessengerConnectionState.healthy;
+          if (healthy && !wasHealthy) _outbox?.kick();
+          wasHealthy = healthy;
+        }, onError: (_) {});
         if (kDebugMode) {
           debugPrint('[MessengerRuntime] offline cache ready (ns=$namespace)');
         }
@@ -1405,6 +1423,8 @@ class MessengerRuntime with WidgetsBindingObserver {
     // **TASK49 (share-in)**: отложенный share скоуплен на текущую сессию —
     // на logout/switch аккаунта он не должен «выстрелить» для другого юзера.
     sharePendingSlot.clear();
+    // Отказы в доступе к вложениям — про права ЭТОГО аккаунта.
+    MxcImageProvider.clearAccessDenied();
     shareFlowActive = false;
     shareUiReady = false;
     // **TASK20 followup (a)**: unregister lifecycle observer ДО bus
@@ -1458,6 +1478,8 @@ class MessengerRuntime with WidgetsBindingObserver {
 
     // **OUTBOX**: останавливаем фоновый отправитель (таймер) ДО закрытия
     // store — очередь на диске сохраняется, доставится после re-init.
+    await _outboxConnSub?.cancel();
+    _outboxConnSub = null;
     await _outbox?.dispose();
     _outbox = null;
     // **TASK47**: закрываем дисковый кэш (НЕ чистим — переживает рестарт

@@ -2,6 +2,8 @@ import 'dart:ui' show PlatformDispatcher, lerpDouble;
 
 import 'package:flutter/material.dart';
 
+import 'glass_ink.dart';
+
 /// Theme tokens для SDK widgets (TASK22 Chunk 2).
 ///
 /// `NsgMessengerTheme` — opt-in override: host-app передаёт через
@@ -63,12 +65,17 @@ class NsgMessengerTheme {
     this.textTheme,
     this.bubbleTokens,
     this.roomTileTokens,
+    this.glassInk,
   });
 
   final ColorScheme? colorScheme;
   final TextTheme? textTheme;
   final NsgMessageBubbleTokens? bubbleTokens;
   final NsgRoomTileTokens? roomTileTokens;
+
+  /// Issue #243: «чернила» glass-интерфейса (белые в тёмных палитрах,
+  /// графитовые в белой). `null` — виджеты берут [GlassInk.dark].
+  final GlassInk? glassInk;
 
   /// Пустая тема — SDK везде falls back на host's `Theme.of(context)`
   /// + fallback-константы.
@@ -78,7 +85,8 @@ class NsgMessengerTheme {
       colorScheme == null &&
       textTheme == null &&
       bubbleTokens == null &&
-      roomTileTokens == null;
+      roomTileTokens == null &&
+      glassInk == null;
 
   /// Применяет theme поверх existing (parent's) `ThemeData`. Возвращает
   /// composite ThemeData с:
@@ -100,6 +108,7 @@ class NsgMessengerTheme {
       ...parent.extensions.values,
       ?bubbleTokens,
       ?roomTileTokens,
+      ?glassInk,
     ].cast<ThemeExtension<dynamic>>();
 
     final cs = colorScheme;
@@ -159,6 +168,7 @@ class NsgMessageBubbleTokens extends ThemeExtension<NsgMessageBubbleTokens> {
     required this.interBubbleSpacing,
     required this.composerPadding,
     this.bubbleInk,
+    this.peerBubble,
   });
 
   /// Border-radius для own (sender) bubble. Стандартно
@@ -188,6 +198,14 @@ class NsgMessageBubbleTokens extends ThemeExtension<NsgMessageBubbleTokens> {
   /// `null` — тема непрозрачная сама по себе (светлая), накладывать не на
   /// что и не нужно.
   final Color? bubbleInk;
+
+  /// Issue #243: фон ЧУЖОГО пузыря вместо `surfaceContainerHighest`.
+  ///
+  /// В тёмных glass-темах чужой пузырь — белое стекло поверх [bubbleInk],
+  /// и это работает. В белой теме тёмное стекло поверх светлого дало бы
+  /// серый пузырь того же тона, что фон, — пузырь растворялся. Там чужой
+  /// пузырь — просто белый на светло-сером фоне. `null` — прежнее поведение.
+  final Color? peerBubble;
 
   /// Доля экрана для max-width bubble (0.0..1.0). На phone-portrait
   /// 0.78 даёт ~78% ширины — стандарт мессенджеров.
@@ -232,6 +250,7 @@ class NsgMessageBubbleTokens extends ThemeExtension<NsgMessageBubbleTokens> {
   @override
   NsgMessageBubbleTokens copyWith({
     Color? bubbleInk,
+    Color? peerBubble,
     BorderRadius? radiusOwn,
     BorderRadius? radiusPeer,
     EdgeInsets? padding,
@@ -248,6 +267,7 @@ class NsgMessageBubbleTokens extends ThemeExtension<NsgMessageBubbleTokens> {
     interBubbleSpacing: interBubbleSpacing ?? this.interBubbleSpacing,
     composerPadding: composerPadding ?? this.composerPadding,
     bubbleInk: bubbleInk ?? this.bubbleInk,
+    peerBubble: peerBubble ?? this.peerBubble,
   );
 
   @override
@@ -271,6 +291,7 @@ class NsgMessageBubbleTokens extends ThemeExtension<NsgMessageBubbleTokens> {
           EdgeInsets.lerp(composerPadding, other.composerPadding, t) ??
           composerPadding,
       bubbleInk: Color.lerp(bubbleInk, other.bubbleInk, t),
+      peerBubble: Color.lerp(peerBubble, other.peerBubble, t),
     );
   }
 

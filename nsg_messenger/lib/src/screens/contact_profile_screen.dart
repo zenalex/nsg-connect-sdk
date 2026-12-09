@@ -8,38 +8,32 @@ import '../contact_card/vcard.dart';
 import '../contacts/nsg_messenger_contacts.dart';
 import '../i18n/generated/nsg_l10n.dart';
 import '../messenger_runtime.dart';
-import '../theme/overlay_surface.dart';
 import '../widgets/nsg_avatar_image.dart';
 import 'chat_screen.dart';
+import '../theme/glass_ink.dart';
 
 // Chatista Glass токены (docs/design/chatista-glass-design-prompt.md).
-const _bg = Color(0xFF1F1A15);
-const _fg = Color(0xF5FFFCF8);
-const _fgMuted = Color(0xB8FFFCF8);
-const _fgDim = Color(0x80FFFCF8);
-const _label = Color(0x99FFFCF8);
-const _card = Color(0x14FFFFFF);
-const _onAccent = Color(0xFF1A0F1A);
 
-InputDecoration _glassInput({
+InputDecoration _glassInput(
+  BuildContext context, {
   required String labelText,
   required String helperText,
   required Color accent,
 }) => InputDecoration(
   labelText: labelText,
   helperText: helperText,
-  labelStyle: const TextStyle(color: _fgDim),
-  helperStyle: const TextStyle(color: _fgDim, fontSize: 11.5),
-  counterStyle: const TextStyle(color: _fgDim, fontSize: 11),
+  labelStyle: TextStyle(color: context.glass.warm(0x80)),
+  helperStyle: TextStyle(color: context.glass.warm(0x80), fontSize: 11.5),
+  counterStyle: TextStyle(color: context.glass.warm(0x80), fontSize: 11),
   filled: true,
-  fillColor: _card,
+  fillColor: context.glass.ink(0x14),
   border: OutlineInputBorder(
     borderRadius: BorderRadius.circular(12),
-    borderSide: const BorderSide(color: Color(0x1FFFFFFF), width: 0.5),
+    borderSide: BorderSide(color: context.glass.ink(0x1F), width: 0.5),
   ),
   enabledBorder: OutlineInputBorder(
     borderRadius: BorderRadius.circular(12),
-    borderSide: const BorderSide(color: Color(0x1FFFFFFF), width: 0.5),
+    borderSide: BorderSide(color: context.glass.ink(0x1F), width: 0.5),
   ),
   focusedBorder: OutlineInputBorder(
     borderRadius: BorderRadius.circular(12),
@@ -301,14 +295,18 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
     final send = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: _bg,
+        backgroundColor: context.glass.overlayBase,
         title: Text(
           l.contactRequestOfferTitle,
-          style: const TextStyle(color: _fg, fontSize: 17),
+          style: TextStyle(color: context.glass.warm(0xF5), fontSize: 17),
         ),
         content: Text(
           l.contactRequestOfferBody(name),
-          style: const TextStyle(color: _fgMuted, fontSize: 14, height: 1.35),
+          style: TextStyle(
+            color: context.glass.warm(0xB8),
+            fontSize: 14,
+            height: 1.35,
+          ),
         ),
         actions: [
           TextButton(
@@ -404,14 +402,18 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: _bg,
+          backgroundColor: context.glass.overlayBase,
           title: Text(
             l.contactBlockConfirm(name),
-            style: const TextStyle(color: _fg, fontSize: 17),
+            style: TextStyle(color: context.glass.warm(0xF5), fontSize: 17),
           ),
           content: Text(
             l.contactBlockBody,
-            style: const TextStyle(color: _fgMuted, fontSize: 14, height: 1.35),
+            style: TextStyle(
+              color: context.glass.warm(0xB8),
+              fontSize: 14,
+              height: 1.35,
+            ),
           ),
           actions: [
             TextButton(
@@ -468,7 +470,7 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
   Future<void> _labelMenu(ContactLabel label) async {
     final action = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: kOverlaySurface,
+      backgroundColor: context.glass.overlaySurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -477,18 +479,24 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.edit_outlined, color: _fgMuted),
+              leading: Icon(
+                Icons.edit_outlined,
+                color: context.glass.warm(0xB8),
+              ),
               title: Text(
                 NsgL10n.of(context).contactRenameLabelMenu(label.name),
-                style: const TextStyle(color: _fg, fontSize: 15),
+                style: TextStyle(color: context.glass.warm(0xF5), fontSize: 15),
               ),
               onTap: () => Navigator.of(ctx).pop('rename'),
             ),
             ListTile(
-              leading: const Icon(Icons.delete_outline, color: _fgMuted),
+              leading: Icon(
+                Icons.delete_outline,
+                color: context.glass.warm(0xB8),
+              ),
               title: Text(
                 NsgL10n.of(context).contactDeleteLabel,
-                style: const TextStyle(color: _fg, fontSize: 15),
+                style: TextStyle(color: context.glass.warm(0xF5), fontSize: 15),
               ),
               onTap: () => Navigator.of(ctx).pop('delete'),
             ),
@@ -570,19 +578,19 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
     final profile = _profile;
     final accent = Theme.of(context).colorScheme.primary;
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: context.glass.overlayBase,
       appBar: AppBar(
         title: Text(
           NsgL10n.of(context).contactTitle,
           style: TextStyle(
-            color: _fg,
+            color: context.glass.warm(0xF5),
             fontSize: 17,
             fontWeight: FontWeight.w600,
           ),
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: _fgMuted),
+        iconTheme: IconThemeData(color: context.glass.warm(0xB8)),
         actions: [
           // **TASK52 итер.2**: меню действий — блок/разблок + «сохранить в
           // контакты» (vCard). Появляется, когда есть отношение или визитка.
@@ -590,16 +598,18 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
             PopupMenuButton<String>(
               key: const Key('contactRelationMenu'),
               icon: _relationBusy
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: _fgMuted,
+                        color: context.glass.warm(0xB8),
                       ),
                     )
-                  : const Icon(Icons.more_vert, color: _fgMuted),
-              color: const Color(0xFF2A241D),
+                  : Icon(Icons.more_vert, color: context.glass.warm(0xB8)),
+              color: context.glass.isLight
+                  ? context.glass.overlaySurface
+                  : const Color(0xFF2A241D),
               onSelected: (v) {
                 if (v == 'block' || v == 'unblock') _toggleBlock();
                 if (v == 'saveVcard') _saveToContacts();
@@ -614,11 +624,15 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
                     value: 'share',
                     child: Row(
                       children: [
-                        const Icon(Icons.ios_share, size: 20, color: _fgMuted),
+                        Icon(
+                          Icons.ios_share,
+                          size: 20,
+                          color: context.glass.warm(0xB8),
+                        ),
                         const SizedBox(width: 12),
                         Text(
                           l.sharedContactShare,
-                          style: const TextStyle(color: _fgMuted),
+                          style: TextStyle(color: context.glass.warm(0xB8)),
                         ),
                       ],
                     ),
@@ -628,15 +642,18 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
                       value: 'saveVcard',
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.person_add_alt,
                             size: 20,
-                            color: _fgMuted,
+                            color: context.glass.warm(0xB8),
                           ),
                           const SizedBox(width: 12),
                           Text(
                             l.contactSaveToContacts,
-                            style: const TextStyle(color: _fg, fontSize: 15),
+                            style: TextStyle(
+                              color: context.glass.warm(0xF5),
+                              fontSize: 15,
+                            ),
                           ),
                         ],
                       ),
@@ -652,7 +669,7 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
                                 : Icons.block,
                             size: 20,
                             color: _relation!.blockedByMe
-                                ? _fgMuted
+                                ? context.glass.warm(0xB8)
                                 : Colors.red.shade400,
                           ),
                           const SizedBox(width: 12),
@@ -662,7 +679,7 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
                                 : l.contactBlock,
                             style: TextStyle(
                               color: _relation!.blockedByMe
-                                  ? _fg
+                                  ? context.glass.warm(0xF5)
                                   : Colors.red.shade400,
                               fontSize: 15,
                             ),
@@ -696,8 +713,8 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
                     Text(
                       profile.displayName ?? '—',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: _fg,
+                      style: TextStyle(
+                        color: context.glass.warm(0xF5),
                         fontSize: 22,
                         fontWeight: FontWeight.w600,
                         letterSpacing: -0.4,
@@ -722,7 +739,7 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
                         onPressed: _openChat,
                         style: FilledButton.styleFrom(
                           backgroundColor: accent,
-                          foregroundColor: _onAccent,
+                          foregroundColor: context.glass.onInk,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -801,9 +818,10 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
                 TextField(
                   controller: _nameCtl,
                   maxLength: 64,
-                  style: const TextStyle(color: _fg),
+                  style: TextStyle(color: context.glass.warm(0xF5)),
                   cursorColor: accent,
                   decoration: _glassInput(
+                    context,
                     labelText: NsgL10n.of(context).contactCustomNameLabel,
                     helperText: NsgL10n.of(context).contactCustomNameHelper,
                     accent: accent,
@@ -815,9 +833,10 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
                   maxLength: 2000,
                   maxLines: 4,
                   minLines: 2,
-                  style: const TextStyle(color: _fg),
+                  style: TextStyle(color: context.glass.warm(0xF5)),
                   cursorColor: accent,
                   decoration: _glassInput(
+                    context,
                     labelText: NsgL10n.of(context).contactNoteLabel,
                     helperText: NsgL10n.of(context).contactNoteHelper,
                     accent: accent,
@@ -828,7 +847,7 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
                   onPressed: _saving ? null : _save,
                   style: FilledButton.styleFrom(
                     backgroundColor: accent,
-                    foregroundColor: _onAccent,
+                    foregroundColor: context.glass.onInk,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -846,7 +865,7 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
                 Text(
                   NsgL10n.of(context).contactLabelsTitle,
                   style: TextStyle(
-                    color: _label,
+                    color: context.glass.warm(0x99),
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -873,12 +892,12 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
                           decoration: BoxDecoration(
                             color: profile.labelIds.contains(label.id)
                                 ? accent.withValues(alpha: 0.16)
-                                : _card,
+                                : context.glass.ink(0x14),
                             borderRadius: BorderRadius.circular(999),
                             border: Border.all(
                               color: profile.labelIds.contains(label.id)
                                   ? accent.withValues(alpha: 0.32)
-                                  : const Color(0x1FFFFFFF),
+                                  : context.glass.ink(0x1F),
                               width: 0.5,
                             ),
                           ),
@@ -886,8 +905,8 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
                             label.name,
                             style: TextStyle(
                               color: profile.labelIds.contains(label.id)
-                                  ? _fg
-                                  : _fgMuted,
+                                  ? context.glass.warm(0xF5)
+                                  : context.glass.warm(0xB8),
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
                             ),
@@ -905,19 +924,23 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(999),
                           border: Border.all(
-                            color: const Color(0x4DFFFCF8),
+                            color: context.glass.warm(0x4D),
                             width: 0.5,
                           ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.add, size: 15, color: _fgMuted),
+                            Icon(
+                              Icons.add,
+                              size: 15,
+                              color: context.glass.warm(0xB8),
+                            ),
                             const SizedBox(width: 5),
                             Text(
                               NsgL10n.of(context).contactNewLabel,
-                              style: const TextStyle(
-                                color: _fgMuted,
+                              style: TextStyle(
+                                color: context.glass.warm(0xB8),
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -983,9 +1006,9 @@ class _CardFields extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-        color: _card,
+        color: context.glass.ink(0x14),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x1FFFFFFF), width: 0.5),
+        border: Border.all(color: context.glass.ink(0x1F), width: 0.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -997,12 +1020,19 @@ class _CardFields extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.notes_outlined, size: 18, color: _fgDim),
+                  Icon(
+                    Icons.notes_outlined,
+                    size: 18,
+                    color: context.glass.warm(0x80),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: SelectableText(
                       about,
-                      style: const TextStyle(color: _fg, fontSize: 14),
+                      style: TextStyle(
+                        color: context.glass.warm(0xF5),
+                        fontSize: 14,
+                      ),
                     ),
                   ),
                 ],
@@ -1017,16 +1047,23 @@ class _CardFields extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Row(
                   children: [
-                    Icon(icon, size: 18, color: _fgDim),
+                    Icon(icon, size: 18, color: context.glass.warm(0x80)),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         text,
-                        style: const TextStyle(color: _fg, fontSize: 14),
+                        style: TextStyle(
+                          color: context.glass.warm(0xF5),
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Icon(Icons.copy_rounded, size: 15, color: _fgDim),
+                    Icon(
+                      Icons.copy_rounded,
+                      size: 15,
+                      color: context.glass.warm(0x80),
+                    ),
                   ],
                 ),
               ),
@@ -1036,12 +1073,19 @@ class _CardFields extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Row(
                 children: [
-                  const Icon(Icons.lock_outline, size: 16, color: _fgDim),
+                  Icon(
+                    Icons.lock_outline,
+                    size: 16,
+                    color: context.glass.warm(0x80),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       l.cardHiddenFieldsNote,
-                      style: const TextStyle(color: _fgDim, fontSize: 12.5),
+                      style: TextStyle(
+                        color: context.glass.warm(0x80),
+                        fontSize: 12.5,
+                      ),
                     ),
                   ),
                 ],
@@ -1065,7 +1109,7 @@ class _ErrorRetry extends StatelessWidget {
         children: [
           Text(
             NsgL10n.of(context).contactLoadFailed,
-            style: TextStyle(color: _fgMuted),
+            style: TextStyle(color: context.glass.warm(0xB8)),
           ),
           const SizedBox(height: 8),
           FilledButton(
@@ -1105,12 +1149,12 @@ class KnownViaLine extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.link, size: 15, color: _fgDim),
+          Icon(Icons.link, size: 15, color: context.glass.warm(0x80)),
           const SizedBox(width: 7),
           Expanded(
             child: Text(
               '${l.contactKnownVia}: ${parts.join(', ')}',
-              style: const TextStyle(color: _fgMuted, fontSize: 12.5),
+              style: TextStyle(color: context.glass.warm(0xB8), fontSize: 12.5),
             ),
           ),
         ],

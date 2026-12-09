@@ -17,24 +17,32 @@ abstract class CrmInputInvalid
     implements _i1.SerializableException, _i1.SerializableModel {
   CrmInputInvalid._({
     required this.field,
-    required this.maxLength,
+    this.maxLength,
+    this.reason,
   });
 
   factory CrmInputInvalid({
     required String field,
-    required int maxLength,
+    int? maxLength,
+    String? reason,
   }) = _CrmInputInvalidImpl;
 
   factory CrmInputInvalid.fromJson(Map<String, dynamic> jsonSerialization) {
     return CrmInputInvalid(
       field: jsonSerialization['field'] as String,
-      maxLength: jsonSerialization['maxLength'] as int,
+      maxLength: jsonSerialization['maxLength'] as int?,
+      reason: jsonSerialization['reason'] as String?,
     );
   }
 
   String field;
 
-  int maxLength;
+  /// Для ошибок длины — предел; для прочих проверок не задаётся.
+  int? maxLength;
+
+  /// Issue #228: человекочитаемая причина отказа (допустимые значения и т.п.).
+  /// Агент пересказывает её человеку вместо «CRM недоступна».
+  String? reason;
 
   /// Returns a shallow copy of this [CrmInputInvalid]
   /// with some or all fields replaced by the given arguments.
@@ -42,29 +50,35 @@ abstract class CrmInputInvalid
   CrmInputInvalid copyWith({
     String? field,
     int? maxLength,
+    String? reason,
   });
   @override
   Map<String, dynamic> toJson() {
     return {
       '__className__': 'CrmInputInvalid',
       'field': field,
-      'maxLength': maxLength,
+      if (maxLength != null) 'maxLength': maxLength,
+      if (reason != null) 'reason': reason,
     };
   }
 
   @override
   String toString() {
-    return 'CrmInputInvalid(field: $field, maxLength: $maxLength)';
+    return 'CrmInputInvalid(field: $field, maxLength: $maxLength, reason: $reason)';
   }
 }
+
+class _Undefined {}
 
 class _CrmInputInvalidImpl extends CrmInputInvalid {
   _CrmInputInvalidImpl({
     required String field,
-    required int maxLength,
+    int? maxLength,
+    String? reason,
   }) : super._(
          field: field,
          maxLength: maxLength,
+         reason: reason,
        );
 
   /// Returns a shallow copy of this [CrmInputInvalid]
@@ -73,11 +87,13 @@ class _CrmInputInvalidImpl extends CrmInputInvalid {
   @override
   CrmInputInvalid copyWith({
     String? field,
-    int? maxLength,
+    Object? maxLength = _Undefined,
+    Object? reason = _Undefined,
   }) {
     return CrmInputInvalid(
       field: field ?? this.field,
-      maxLength: maxLength ?? this.maxLength,
+      maxLength: maxLength is int? ? maxLength : this.maxLength,
+      reason: reason is String? ? reason : this.reason,
     );
   }
 }

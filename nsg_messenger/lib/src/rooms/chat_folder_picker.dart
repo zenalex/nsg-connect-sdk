@@ -3,9 +3,9 @@ import 'package:nsg_connect_client/nsg_connect_client.dart';
 
 import '../i18n/generated/nsg_l10n.dart';
 import '../messenger_runtime.dart';
-import '../theme/overlay_surface.dart';
 import 'chats_list_controller.dart';
 import '../widgets/nsg_modal_sheet.dart';
+import '../theme/glass_ink.dart';
 
 /// **TASK62**: шит «Добавить в папку» — чекбоксы membership комнаты по
 /// всем пользовательским папкам + «Новая папка…». Один чат может быть в
@@ -23,7 +23,7 @@ Future<void> showChatFolderPicker(
     context: context,
     // Chatista Glass: тёмный тёплый шит со скруглённым верхом
     // (docs/design/chatista-glass-design-prompt.md).
-    backgroundColor: kOverlaySurface,
+    backgroundColor: context.glass.overlaySurface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -33,9 +33,6 @@ Future<void> showChatFolderPicker(
 }
 
 // Chatista Glass: тёплый белый с фиксированными альфами.
-const _fg = Color(0xF5FFFCF8);
-const _fgMuted = Color(0xB8FFFCF8);
-const _fgDim = Color(0x80FFFCF8);
 
 class _ChatFolderPickerSheet extends StatefulWidget {
   const _ChatFolderPickerSheet({required this.controller, required this.room});
@@ -149,7 +146,7 @@ class _ChatFolderPickerSheetState extends State<_ChatFolderPickerSheet> {
   Future<void> _folderMenu(ChatFolderView folder) async {
     final action = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: kOverlaySurface,
+      backgroundColor: context.glass.overlaySurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -158,18 +155,24 @@ class _ChatFolderPickerSheetState extends State<_ChatFolderPickerSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.edit_outlined, color: _fgMuted),
+              leading: Icon(
+                Icons.edit_outlined,
+                color: context.glass.warm(0xB8),
+              ),
               title: Text(
                 NsgL10n.of(context).folderRenameMenu(folder.name),
-                style: const TextStyle(color: _fg, fontSize: 15),
+                style: TextStyle(color: context.glass.warm(0xF5), fontSize: 15),
               ),
               onTap: () => Navigator.of(ctx).pop('rename'),
             ),
             ListTile(
-              leading: const Icon(Icons.delete_outline, color: _fgMuted),
+              leading: Icon(
+                Icons.delete_outline,
+                color: context.glass.warm(0xB8),
+              ),
               title: Text(
                 NsgL10n.of(context).folderDelete,
-                style: const TextStyle(color: _fg, fontSize: 15),
+                style: TextStyle(color: context.glass.warm(0xF5), fontSize: 15),
               ),
               onTap: () => Navigator.of(ctx).pop('delete'),
             ),
@@ -260,7 +263,7 @@ class _ChatFolderPickerSheetState extends State<_ChatFolderPickerSheet> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0x40FFFFFF),
+                color: context.glass.ink(0x40),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -273,8 +276,8 @@ class _ChatFolderPickerSheetState extends State<_ChatFolderPickerSheet> {
               children: [
                 Text(
                   l.folderPickerHeader,
-                  style: const TextStyle(
-                    color: _fg,
+                  style: TextStyle(
+                    color: context.glass.warm(0xF5),
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
                     letterSpacing: -0.3,
@@ -283,8 +286,8 @@ class _ChatFolderPickerSheetState extends State<_ChatFolderPickerSheet> {
                 const SizedBox(height: 2),
                 Text(
                   widget.room.name ?? '',
-                  style: const TextStyle(
-                    color: _fgDim,
+                  style: TextStyle(
+                    color: context.glass.warm(0x80),
                     fontSize: 12.5,
                     letterSpacing: -0.1,
                   ),
@@ -310,10 +313,10 @@ class _ChatFolderPickerSheetState extends State<_ChatFolderPickerSheet> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             decoration: BoxDecoration(
-                              color: const Color(0x14FFFFFF),
+                              color: context.glass.ink(0x14),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: const Color(0x1FFFFFFF),
+                                color: context.glass.ink(0x1F),
                                 width: 0.5,
                               ),
                             ),
@@ -321,11 +324,14 @@ class _ChatFolderPickerSheetState extends State<_ChatFolderPickerSheet> {
                               controller: _newNameCtl,
                               autofocus: true,
                               cursorColor: accent,
-                              style: const TextStyle(color: _fg, fontSize: 15),
+                              style: TextStyle(
+                                color: context.glass.warm(0xF5),
+                                fontSize: 15,
+                              ),
                               decoration: InputDecoration(
                                 hintText: l.folderNameHint,
-                                hintStyle: const TextStyle(
-                                  color: _fgDim,
+                                hintStyle: TextStyle(
+                                  color: context.glass.warm(0x80),
                                   fontSize: 15,
                                 ),
                                 border: InputBorder.none,
@@ -389,7 +395,7 @@ class _ChatFolderPickerSheetState extends State<_ChatFolderPickerSheet> {
                   ),
                 Padding(
                   padding: const EdgeInsets.only(left: 74, right: 20),
-                  child: Container(height: 0.5, color: const Color(0x17FFFFFF)),
+                  child: Container(height: 0.5, color: context.glass.ink(0x17)),
                 ),
                 for (var i = 0; i < folders.length; i++)
                   _folderRow(
@@ -403,7 +409,10 @@ class _ChatFolderPickerSheetState extends State<_ChatFolderPickerSheet> {
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                     child: Text(
                       l.folderPickerEmpty,
-                      style: const TextStyle(color: _fgMuted, fontSize: 13.5),
+                      style: TextStyle(
+                        color: context.glass.warm(0xB8),
+                        fontSize: 13.5,
+                      ),
                     ),
                   ),
               ],
@@ -416,7 +425,7 @@ class _ChatFolderPickerSheetState extends State<_ChatFolderPickerSheet> {
               onPressed: () => Navigator.of(context).pop(),
               style: FilledButton.styleFrom(
                 backgroundColor: accent,
-                foregroundColor: const Color(0xFF1A0F1A),
+                foregroundColor: context.glass.onInk,
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -460,8 +469,8 @@ class _ChatFolderPickerSheetState extends State<_ChatFolderPickerSheet> {
     return InkWell(
       onTap: _busy ? null : () => _toggle(f, !checked),
       onLongPress: _busy ? null : () => _folderMenu(f),
-      highlightColor: Colors.white.withValues(alpha: 0.04),
-      splashColor: Colors.white.withValues(alpha: 0.06),
+      highlightColor: context.glass.inkBase.withValues(alpha: 0.04),
+      splashColor: context.glass.inkBase.withValues(alpha: 0.06),
       child: Stack(
         children: [
           Padding(
@@ -476,8 +485,8 @@ class _ChatFolderPickerSheetState extends State<_ChatFolderPickerSheet> {
                     children: [
                       Text(
                         f.name,
-                        style: const TextStyle(
-                          color: _fg,
+                        style: TextStyle(
+                          color: context.glass.warm(0xF5),
                           fontSize: 15.5,
                           fontWeight: FontWeight.w500,
                           letterSpacing: -0.2,
@@ -488,7 +497,10 @@ class _ChatFolderPickerSheetState extends State<_ChatFolderPickerSheet> {
                       const SizedBox(height: 1),
                       Text(
                         l.folderChatCount(f.roomIds.length),
-                        style: const TextStyle(color: _fgDim, fontSize: 12.5),
+                        style: TextStyle(
+                          color: context.glass.warm(0x80),
+                          fontSize: 12.5,
+                        ),
                       ),
                     ],
                   ),
@@ -502,29 +514,25 @@ class _ChatFolderPickerSheetState extends State<_ChatFolderPickerSheet> {
                     border: checked
                         ? null
                         : Border.all(
-                            color: const Color(0x52FFFCF8),
+                            color: context.glass.warm(0x52),
                             width: 1.6,
                           ),
                   ),
                   child: checked
-                      ? const Icon(
-                          Icons.check,
-                          size: 16,
-                          color: Color(0xFF1A0F1A),
-                        )
+                      ? Icon(Icons.check, size: 16, color: context.glass.onInk)
                       : null,
                 ),
               ],
             ),
           ),
           if (!last)
-            const Positioned(
+            Positioned(
               left: 74,
               right: 0,
               bottom: 0,
               child: SizedBox(
                 height: 0.5,
-                child: ColoredBox(color: Color(0x17FFFFFF)),
+                child: ColoredBox(color: context.glass.ink(0x17)),
               ),
             ),
         ],

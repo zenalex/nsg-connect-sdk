@@ -12,19 +12,10 @@ import 'contact_profile_screen.dart';
 import 'contact_requests_screen.dart';
 import 'my_teams_screen.dart';
 import 'people_filter.dart';
+import '../theme/glass_ink.dart';
 
 // Chatista Glass токены — сверены с дизайн-проектом CHATista
 // (screen-people.jsx + prod-tokens.jsx) и боевым settings_screen.
-const _bg = Color(0xFF1F1A15);
-const _fg = Color(0xF5FFFCF8);
-const _fgMuted = Color(0xB8FFFCF8);
-const _fgDim = Color(0x80FFFCF8);
-const _label = Color(0x99FFFCF8);
-const _card = Color(0x14FFFFFF);
-const _border = Color(0x1FFFFFFF);
-const _divider = Color(0x17FFFFFF); // white 9%
-const _onAccent = Color(0xFF1A0F1A);
-const _sheet = Color(0xF71F1A15);
 
 /// **TASK63 итер.2+3 — экран «Люди»** (дизайн: CHATista Glass - People).
 ///
@@ -308,7 +299,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
     final selectedIds = Set<int>.of(_selected);
     final label = await showModalBottomSheet<ContactLabel>(
       context: context,
-      backgroundColor: _sheet,
+      backgroundColor: context.glass.overlayBase.withAlpha(0xF7),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -322,8 +313,8 @@ class _PeopleScreenState extends State<PeopleScreen> {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   l.peopleBatchLabelTitle(selectedIds.length),
-                  style: const TextStyle(
-                    color: _fg,
+                  style: TextStyle(
+                    color: context.glass.warm(0xF5),
                     fontSize: 15.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -341,7 +332,10 @@ class _PeopleScreenState extends State<PeopleScreen> {
                 ),
                 title: Text(
                   lb.name,
-                  style: const TextStyle(color: _fg, fontSize: 15),
+                  style: TextStyle(
+                    color: context.glass.warm(0xF5),
+                    fontSize: 15,
+                  ),
                 ),
                 onTap: () => Navigator.of(ctx).pop(lb),
               ),
@@ -450,7 +444,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
     final l = NsgL10n.of(context);
     final action = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: _sheet,
+      backgroundColor: context.glass.overlayBase.withAlpha(0xF7),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -474,8 +468,8 @@ class _PeopleScreenState extends State<PeopleScreen> {
                       children: [
                         Text(
                           c.displayName ?? c.matrixUserId,
-                          style: const TextStyle(
-                            color: _fg,
+                          style: TextStyle(
+                            color: context.glass.warm(0xF5),
                             fontSize: 15.5,
                             fontWeight: FontWeight.w600,
                           ),
@@ -485,7 +479,10 @@ class _PeopleScreenState extends State<PeopleScreen> {
                         if (c.username != null)
                           Text(
                             '@${c.username}',
-                            style: const TextStyle(color: _fgDim, fontSize: 12),
+                            style: TextStyle(
+                              color: context.glass.warm(0x80),
+                              fontSize: 12,
+                            ),
                           ),
                       ],
                     ),
@@ -494,18 +491,30 @@ class _PeopleScreenState extends State<PeopleScreen> {
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.chat_bubble_outline, color: _fgMuted),
+              leading: Icon(
+                Icons.chat_bubble_outline,
+                color: context.glass.warm(0xB8),
+              ),
               title: Text(
                 l.peopleWrite,
-                style: const TextStyle(color: _fg, fontSize: 15.5),
+                style: TextStyle(
+                  color: context.glass.warm(0xF5),
+                  fontSize: 15.5,
+                ),
               ),
               onTap: () => Navigator.of(ctx).pop('chat'),
             ),
             ListTile(
-              leading: const Icon(Icons.badge_outlined, color: _fgMuted),
+              leading: Icon(
+                Icons.badge_outlined,
+                color: context.glass.warm(0xB8),
+              ),
               title: Text(
                 l.peopleProfile,
-                style: const TextStyle(color: _fg, fontSize: 15.5),
+                style: TextStyle(
+                  color: context.glass.warm(0xF5),
+                  fontSize: 15.5,
+                ),
               ),
               onTap: () => Navigator.of(ctx).pop('profile'),
             ),
@@ -528,7 +537,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
     final contacts = _contacts;
     final filtered = _filtered;
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: context.glass.overlayBase,
       // **Итер.3**: нижняя панель мульти-выбора.
       bottomNavigationBar: !_selectionMode
           ? null
@@ -541,17 +550,20 @@ class _PeopleScreenState extends State<PeopleScreen> {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: _sheet,
+                  color: context.glass.overlayBase.withAlpha(0xF7),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: _border, width: 0.5),
+                  border: Border.all(
+                    color: context.glass.ink(0x1F),
+                    width: 0.5,
+                  ),
                 ),
                 child: Row(
                   children: [
                     Expanded(
                       child: Text(
                         l.peopleSelectedCount(_selected.length),
-                        style: const TextStyle(
-                          color: _fg,
+                        style: TextStyle(
+                          color: context.glass.warm(0xF5),
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -569,7 +581,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
                         onPressed: _batchLabelSheet,
                         style: FilledButton.styleFrom(
                           backgroundColor: accent,
-                          foregroundColor: _onAccent,
+                          foregroundColor: context.glass.onInk,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -590,7 +602,10 @@ class _PeopleScreenState extends State<PeopleScreen> {
                       const SizedBox(width: 8),
                       IconButton(
                         tooltip: l.commonCancel,
-                        icon: const Icon(Icons.close, color: _fgMuted),
+                        icon: Icon(
+                          Icons.close,
+                          color: context.glass.warm(0xB8),
+                        ),
                         onPressed: () => setState(_selected.clear),
                       ),
                     ],
@@ -601,8 +616,8 @@ class _PeopleScreenState extends State<PeopleScreen> {
       appBar: AppBar(
         title: Text(
           l.peopleTitle,
-          style: const TextStyle(
-            color: _fg,
+          style: TextStyle(
+            color: context.glass.warm(0xF5),
             fontSize: 17,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.3,
@@ -610,7 +625,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: _fgMuted),
+        iconTheme: IconThemeData(color: context.glass.warm(0xB8)),
         actions: [
           // **Поделиться списком**: появляется только когда выбрана метка —
           // делиться «всеми людьми» бессмысленно, а вот отдать коллеге
@@ -619,7 +634,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
             IconButton(
               key: const Key('peopleShareLabelButton'),
               tooltip: NsgL10n.of(context).sharedContactShareLabel,
-              icon: const Icon(Icons.ios_share, color: _fgMuted),
+              icon: Icon(Icons.ios_share, color: context.glass.warm(0xB8)),
               onPressed: _shareSelectedLabel,
             ),
             // **§5, мост к командам**: метка личная и разовая, команда —
@@ -628,7 +643,10 @@ class _PeopleScreenState extends State<PeopleScreen> {
             IconButton(
               key: const Key('peopleTeamFromLabelButton'),
               tooltip: l.peopleTeamFromLabel,
-              icon: const Icon(Icons.group_add_outlined, color: _fgMuted),
+              icon: Icon(
+                Icons.group_add_outlined,
+                color: context.glass.warm(0xB8),
+              ),
               onPressed: _teamFromLabel,
             ),
           ],
@@ -639,7 +657,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
           IconButton(
             key: const Key('peopleTeamsButton'),
             tooltip: l.myTeamsTitle,
-            icon: const Icon(Icons.groups_outlined, color: _fgMuted),
+            icon: Icon(Icons.groups_outlined, color: context.glass.warm(0xB8)),
             onPressed: () async {
               await Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const MyTeamsScreen()),
@@ -666,8 +684,11 @@ class _PeopleScreenState extends State<PeopleScreen> {
                   isLabelVisible: count > 0,
                   label: Text('$count'),
                   backgroundColor: accent,
-                  textColor: _onAccent,
-                  child: const Icon(Icons.mail_outline, color: _fgMuted),
+                  textColor: context.glass.onInk,
+                  child: Icon(
+                    Icons.mail_outline,
+                    color: context.glass.warm(0xB8),
+                  ),
                 ),
                 onPressed: () async {
                   await Navigator.of(context).push(
@@ -679,7 +700,10 @@ class _PeopleScreenState extends State<PeopleScreen> {
               ),
             ),
           IconButton(
-            icon: Icon(Icons.search, color: _showSearch ? accent : _fgMuted),
+            icon: Icon(
+              Icons.search,
+              color: _showSearch ? accent : context.glass.warm(0xB8),
+            ),
             onPressed: () => setState(() {
               _showSearch = !_showSearch;
               _searchCtl.clear();
@@ -696,24 +720,34 @@ class _PeopleScreenState extends State<PeopleScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
-                  color: _card,
+                  color: context.glass.ink(0x14),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: _border, width: 0.5),
+                  border: Border.all(
+                    color: context.glass.ink(0x1F),
+                    width: 0.5,
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.search, size: 18, color: _fgMuted),
+                    Icon(
+                      Icons.search,
+                      size: 18,
+                      color: context.glass.warm(0xB8),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: TextField(
                         controller: _searchCtl,
                         autofocus: true,
                         cursorColor: accent,
-                        style: const TextStyle(color: _fg, fontSize: 15),
+                        style: TextStyle(
+                          color: context.glass.warm(0xF5),
+                          fontSize: 15,
+                        ),
                         decoration: InputDecoration(
                           hintText: l.peopleSearchHint,
-                          hintStyle: const TextStyle(
-                            color: _fgDim,
+                          hintStyle: TextStyle(
+                            color: context.glass.warm(0x80),
                             fontSize: 15,
                           ),
                           border: InputBorder.none,
@@ -728,7 +762,11 @@ class _PeopleScreenState extends State<PeopleScreen> {
                     if (_searchCtl.text.isNotEmpty)
                       GestureDetector(
                         onTap: () => setState(_searchCtl.clear),
-                        child: const Icon(Icons.close, size: 18, color: _fgDim),
+                        child: Icon(
+                          Icons.close,
+                          size: 18,
+                          color: context.glass.warm(0x80),
+                        ),
                       ),
                   ],
                 ),
@@ -785,8 +823,8 @@ class _PeopleScreenState extends State<PeopleScreen> {
                 filtered.isEmpty
                     ? l.peopleNotFound
                     : l.peopleCount(filtered.length),
-                style: const TextStyle(
-                  color: _label,
+                style: TextStyle(
+                  color: context.glass.warm(0x99),
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.1,
@@ -801,7 +839,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
                       children: [
                         Text(
                           l.peopleLoadFailed,
-                          style: const TextStyle(color: _fgMuted),
+                          style: TextStyle(color: context.glass.warm(0xB8)),
                         ),
                         const SizedBox(height: 8),
                         FilledButton(
@@ -826,8 +864,8 @@ class _PeopleScreenState extends State<PeopleScreen> {
                               _selectedLabelId == null
                                   ? l.peopleEmpty
                                   : l.peopleEmptyLabel,
-                              style: const TextStyle(
-                                color: _fgDim,
+                              style: TextStyle(
+                                color: context.glass.warm(0x80),
                                 fontSize: 13.5,
                               ),
                               textAlign: TextAlign.center,
@@ -843,9 +881,12 @@ class _PeopleScreenState extends State<PeopleScreen> {
                         // Карточка-контейнер списка (PCard из макета).
                         Container(
                           decoration: BoxDecoration(
-                            color: _card,
+                            color: context.glass.ink(0x14),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: _border, width: 0.5),
+                            border: Border.all(
+                              color: context.glass.ink(0x1F),
+                              width: 0.5,
+                            ),
                           ),
                           clipBehavior: Clip.antiAlias,
                           child: Column(
@@ -882,8 +923,8 @@ class _PeopleScreenState extends State<PeopleScreen> {
     return InkWell(
       onTap: _selectionMode ? () => _toggleSelected(c) : () => _openProfile(c),
       onLongPress: () => _toggleSelected(c),
-      highlightColor: Colors.white.withValues(alpha: 0.04),
-      splashColor: Colors.white.withValues(alpha: 0.06),
+      highlightColor: context.glass.inkBase.withValues(alpha: 0.04),
+      splashColor: context.glass.inkBase.withValues(alpha: 0.06),
       child: Stack(
         children: [
           Padding(
@@ -914,8 +955,8 @@ class _PeopleScreenState extends State<PeopleScreen> {
                     children: [
                       Text(
                         c.displayName ?? c.matrixUserId,
-                        style: const TextStyle(
-                          color: _fg,
+                        style: TextStyle(
+                          color: context.glass.warm(0xF5),
                           fontSize: 15.5,
                           fontWeight: FontWeight.w500,
                           letterSpacing: -0.2,
@@ -944,8 +985,8 @@ class _PeopleScreenState extends State<PeopleScreen> {
                               c.username != null
                                   ? '@${c.username}'
                                   : c.matrixUserId,
-                              style: const TextStyle(
-                                color: _fgDim,
+                              style: TextStyle(
+                                color: context.glass.warm(0x80),
                                 fontSize: 12.5,
                                 letterSpacing: -0.1,
                               ),
@@ -960,18 +1001,25 @@ class _PeopleScreenState extends State<PeopleScreen> {
                 ),
                 if (!_selectionMode)
                   IconButton(
-                    icon: const Icon(Icons.more_vert, size: 20, color: _fgDim),
+                    icon: Icon(
+                      Icons.more_vert,
+                      size: 20,
+                      color: context.glass.warm(0x80),
+                    ),
                     onPressed: () => _personMenu(c),
                   ),
               ],
             ),
           ),
           if (!last)
-            const Positioned(
+            Positioned(
               left: 14 + 44 + 12,
               right: 0,
               bottom: 0,
-              child: SizedBox(height: 0.5, child: ColoredBox(color: _divider)),
+              child: SizedBox(
+                height: 0.5,
+                child: ColoredBox(color: context.glass.ink(0x17)),
+              ),
             ),
         ],
       ),
@@ -994,9 +1042,11 @@ class _PeopleScreenState extends State<PeopleScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? accent : _card,
+          color: selected ? accent : context.glass.ink(0x14),
           borderRadius: BorderRadius.circular(999),
-          border: selected ? null : Border.all(color: _border, width: 0.5),
+          border: selected
+              ? null
+              : Border.all(color: context.glass.ink(0x1F), width: 0.5),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -1007,20 +1057,28 @@ class _PeopleScreenState extends State<PeopleScreen> {
                 height: 7,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: selected ? _onAccent : dotColor,
+                  color: selected ? context.glass.onInk : dotColor,
                 ),
               ),
               const SizedBox(width: 6),
             ],
             if (icon != null) ...[
-              Icon(icon, size: 13, color: selected ? _onAccent : _fgMuted),
+              Icon(
+                icon,
+                size: 13,
+                color: selected
+                    ? context.glass.onInk
+                    : context.glass.warm(0xB8),
+              ),
               const SizedBox(width: 5),
             ],
             Text(
               // Итер.3: счётчик на чипе («Работа · 3»).
               count == null ? label : '$label · $count',
               style: TextStyle(
-                color: selected ? _onAccent : _fgMuted,
+                color: selected
+                    ? context.glass.onInk
+                    : context.glass.warm(0xB8),
                 fontSize: 13.5,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                 letterSpacing: -0.1,

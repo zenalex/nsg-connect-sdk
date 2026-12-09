@@ -6,15 +6,9 @@ import '../i18n/generated/nsg_l10n.dart';
 import '../messenger_runtime.dart';
 import '../widgets/nsg_avatar_image.dart';
 import 'chat_screen.dart';
+import '../theme/glass_ink.dart';
 
 // Chatista Glass токены (сверены с people_screen / settings_screen).
-const _bg = Color(0xFF1F1A15);
-const _fg = Color(0xF5FFFCF8);
-const _fgMuted = Color(0xB8FFFCF8);
-const _fgDim = Color(0x80FFFCF8);
-const _card = Color(0x14FFFFFF);
-const _border = Color(0x1FFFFFFF);
-const _onAccent = Color(0xFF1A0F1A);
 
 /// **TASK52 итер.2 — входящие карточки-заявки** (message-requests).
 ///
@@ -119,14 +113,18 @@ class _ContactRequestsScreenState extends State<ContactRequestsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: _bg,
+        backgroundColor: context.glass.overlayBase,
         title: Text(
           l.contactBlockConfirm(name),
-          style: const TextStyle(color: _fg, fontSize: 17),
+          style: TextStyle(color: context.glass.warm(0xF5), fontSize: 17),
         ),
         content: Text(
           l.contactBlockBody,
-          style: const TextStyle(color: _fgMuted, fontSize: 14, height: 1.35),
+          style: TextStyle(
+            color: context.glass.warm(0xB8),
+            fontSize: 14,
+            height: 1.35,
+          ),
         ),
         actions: [
           TextButton(
@@ -165,12 +163,12 @@ class _ContactRequestsScreenState extends State<ContactRequestsScreen> {
     final l = NsgL10n.of(context);
     final items = _items;
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: context.glass.overlayBase,
       appBar: AppBar(
         title: Text(
           l.requestsTitle,
-          style: const TextStyle(
-            color: _fg,
+          style: TextStyle(
+            color: context.glass.warm(0xF5),
             fontSize: 17,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.3,
@@ -178,7 +176,7 @@ class _ContactRequestsScreenState extends State<ContactRequestsScreen> {
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: _fgMuted),
+        iconTheme: IconThemeData(color: context.glass.warm(0xB8)),
       ),
       body: _error != null
           ? _ErrorRetry(message: l.requestsLoadFailed, onRetry: _load)
@@ -229,9 +227,9 @@ class _RequestCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: _card,
+        color: context.glass.ink(0x14),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _border, width: 0.5),
+        border: Border.all(color: context.glass.ink(0x1F), width: 0.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -251,8 +249,8 @@ class _RequestCard extends StatelessWidget {
                   children: [
                     Text(
                       name,
-                      style: const TextStyle(
-                        color: _fg,
+                      style: TextStyle(
+                        color: context.glass.warm(0xF5),
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -273,8 +271,8 @@ class _RequestCard extends StatelessWidget {
                       note?.isNotEmpty == true
                           ? note!
                           : l.requestWantsToConnect,
-                      style: const TextStyle(
-                        color: _fgMuted,
+                      style: TextStyle(
+                        color: context.glass.warm(0xB8),
                         fontSize: 13.5,
                         height: 1.35,
                       ),
@@ -304,7 +302,7 @@ class _RequestCard extends StatelessWidget {
                     onPressed: onAccept,
                     style: FilledButton.styleFrom(
                       backgroundColor: accent,
-                      foregroundColor: _onAccent,
+                      foregroundColor: context.glass.onInk,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -324,8 +322,11 @@ class _RequestCard extends StatelessWidget {
                   child: OutlinedButton(
                     onPressed: onDecline,
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: _fgMuted,
-                      side: const BorderSide(color: _border, width: 0.5),
+                      foregroundColor: context.glass.warm(0xB8),
+                      side: BorderSide(
+                        color: context.glass.ink(0x1F),
+                        width: 0.5,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -368,13 +369,13 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.mail_outline, size: 44, color: _fgDim),
+            Icon(Icons.mail_outline, size: 44, color: context.glass.warm(0x80)),
             const SizedBox(height: 14),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: _fg,
+              style: TextStyle(
+                color: context.glass.warm(0xF5),
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -383,8 +384,8 @@ class _EmptyState extends StatelessWidget {
             Text(
               hint,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: _fgMuted,
+              style: TextStyle(
+                color: context.glass.warm(0xB8),
                 fontSize: 13.5,
                 height: 1.4,
               ),
@@ -408,11 +409,16 @@ class _ErrorRetry extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(message, style: const TextStyle(color: _fgMuted, fontSize: 14)),
+          Text(
+            message,
+            style: TextStyle(color: context.glass.warm(0xB8), fontSize: 14),
+          ),
           const SizedBox(height: 12),
           OutlinedButton(
             onPressed: onRetry,
-            style: OutlinedButton.styleFrom(foregroundColor: _fg),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: context.glass.warm(0xF5),
+            ),
             child: Text(NsgL10n.of(context).commonRetry),
           ),
         ],

@@ -582,3 +582,26 @@ For designer iteration (no backend required) there is a theming sandbox that boo
 > are caught by a compile-and-run pass; ones that silently render a placeholder
 > are not. `apps/spike_ui/` boots the widgets against in-memory fixtures with no
 > backend and is the cheapest place to do this.
+
+## Managed rooms: revocation contract (#3282, #4144)
+
+Managed-room integration is not enabled by Draft PR232. Once enabled after
+acceptance, revocation must prevent delivery of new messages and events to the
+former member. Connect API room details, messages/history, and media endpoints
+must return no room data to that former member. Pending ACL revisions are not
+reported as ready. Generic create/join or administration must not restore access.
+
+Previously visible history accessed directly through Matrix, and content already
+downloaded to a device, are not recalled. This is the accepted owner decision of
+4 November 2026 (option B), not a promise of retrospective deletion. No strict
+Matrix/media proxy is part of this phase. Documents requiring a stronger policy
+need a separate decision before being admitted to these rooms. SDK activation and
+deployment remain subject to the completed SQL/HTTP/guards/recovery acceptance.
+
+### Serverpod fresh-database snapshots
+
+After generating a new migration, compare its `definition.sql` with the previous
+snapshot. Serverpod spy models do not express all SQL-only safeguards: preserve
+the existing `pg_trgm` extension, GIN `gin_trgm_ops`, and CRM CHECK constraints.
+The incremental migration alone cannot prove fresh-database startup. The managed
+migration regression checks these safeguards; CI must also create a fresh test DB.

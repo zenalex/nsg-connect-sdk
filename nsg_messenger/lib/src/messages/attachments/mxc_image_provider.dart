@@ -95,6 +95,42 @@ class MxcImageProvider extends ImageProvider<MxcImageKey> {
       _cacheLimitOverride ??
       MessengerRuntime.instance.attachmentCacheLimitBytes;
 
+  /// Окно, в течение которого провайдер не переспрашивает сервер о
+  /// вложении, в доступе к которому тот уже отказал.
+  ///
+  /// Зачем: Flutter `imageCache` НЕ хранит неудавшиеся загрузки — каждый
+  /// rebuild виджета с тем же провайдером заново зовёт `loadImage`. Аватар
+  /// в списке чатов перестраивается постоянно, и один недоступный аватар
+  /// давал тысячи `AttachmentAccessDeniedException` в серверном логе (по
+  /// два вызова на каждый показ: превью, потом fallback на полный файл).
+  /// Отказ — осмысленный ответ сервера, а не сбой связи; доступ может
+  /// появиться (человека добавили в комнату), поэтому окно конечное.
+  static const Duration accessDeniedTtl = Duration(minutes: 10);
+
+  /// mxcUrl → момент, до которого отказ считается действующим. Общий на
+  /// процесс: размер ключа (width/height/fullSize) не влияет на права.
+  static final Map<String, DateTime> _deniedUntil = <String, DateTime>{};
+
+  /// Источник времени — подменяется в тестах.
+  @visibleForTesting
+  static DateTime Function() clock = DateTime.now;
+
+  /// Сброс памяти об отказах (тесты; смена аккаунта — права другие).
+  static void clearAccessDenied() => _deniedUntil.clear();
+
+  /// `true`, если сервер недавно отказал в доступе к [mxcUrl].
+  static bool isAccessDenied(String mxcUrl) {
+    final until = _deniedUntil[mxcUrl];
+    if (until == null) return false;
+    if (clock().isBefore(until)) return true;
+    _deniedUntil.remove(mxcUrl);
+    return false;
+  }
+
+  static void _rememberDenied(String mxcUrl) {
+    _deniedUntil[mxcUrl] = clock().add(accessDeniedTtl);
+  }
+
   @override
   Future<MxcImageKey> obtainKey(ImageConfiguration configuration) {
     return SynchronousFuture<MxcImageKey>(
@@ -171,6 +207,12 @@ class MxcImageProvider extends ImageProvider<MxcImageKey> {
 
       // 2. **Сеть** (кэш-мисс / кэш выключен).
       //
+      // Недавний отказ в доступе — отвечаем им же, не спрашивая сервер
+      // (см. [accessDeniedTtl]).
+      if (isAccessDenied(key.mxcUrl)) {
+        throw AttachmentAccessDeniedException(mxcUrl: key.mxcUrl);
+      }
+      //
       // **Fallback миниатюры → полный файл**: если thumbnail-RPC падает
       // (Synapse `/thumbnail` недоступен / не смог сгенерировать превью для
       // конкретного файла), тянем полноразмерный `download` — превью всё равно
@@ -181,7 +223,10 @@ class MxcImageProvider extends ImageProvider<MxcImageKey> {
       final AttachmentBytes payload;
       var persistToDisk = true;
       if (key.fullSize) {
-        payload = await fullSizeRpc(mxcUrl: key.mxcUrl);
+        payload = await _guardDenied(
+          key.mxcUrl,
+          () => fullSizeRpc(mxcUrl: key.mxcUrl),
+        );
       } else {
         AttachmentBytes? thumb;
         try {
@@ -196,6 +241,11 @@ class MxcImageProvider extends ImageProvider<MxcImageKey> {
           // смог уменьшить). Раньше сервер отдавал это как 500, и лог
           // пугал красной строкой на каждом PDF в переписке. Молча идём
           // за полным файлом — ровно то, что и делали.
+        } on AttachmentAccessDeniedException {
+          // Права у превью и оригинала одни: полный файл дал бы тот же
+          // отказ, только вторым запросом. Запоминаем и отдаём ошибку.
+          _rememberDenied(key.mxcUrl);
+          rethrow;
         } catch (e) {
           if (kDebugMode) {
             debugPrint(
@@ -212,7 +262,10 @@ class MxcImageProvider extends ImageProvider<MxcImageKey> {
           // read-through вечно отдавал бы full-байты как превью (кэш
           // иммутабелен). В памяти (imageCache) кадр всё равно закэшируется
           // по ключу до конца сессии.
-          payload = await fullSizeRpc(mxcUrl: key.mxcUrl);
+          payload = await _guardDenied(
+            key.mxcUrl,
+            () => fullSizeRpc(mxcUrl: key.mxcUrl),
+          );
           persistToDisk = false;
         }
       }
@@ -251,6 +304,18 @@ class MxcImageProvider extends ImageProvider<MxcImageKey> {
       return decode(buffer);
     } finally {
       await chunkEvents.close();
+    }
+  }
+
+  Future<AttachmentBytes> _guardDenied(
+    String mxcUrl,
+    Future<AttachmentBytes> Function() rpc,
+  ) async {
+    try {
+      return await rpc();
+    } on AttachmentAccessDeniedException {
+      _rememberDenied(mxcUrl);
+      rethrow;
     }
   }
 

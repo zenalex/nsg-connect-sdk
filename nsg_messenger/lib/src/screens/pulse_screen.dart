@@ -9,13 +9,13 @@ import '../messenger_runtime.dart';
 import '../pulse/nsg_messenger_pulse.dart';
 import '../pulse/pulse_kinds.dart';
 import '../session/auth_retry.dart' show isUnreachable;
-import '../theme/overlay_surface.dart';
 import '../utils/relative_time.dart';
 import 'integrations_screen.dart' show CopyableField;
 import 'pulse_allowlist_screen.dart';
 import 'pulse_members_screen.dart';
 import 'pulse_value_thresholds_screen.dart';
 import '../widgets/nsg_modal_sheet.dart';
+import '../theme/glass_ink.dart';
 
 /// Ошибка действия Пульса, которую увидел пользователь → в трекер, ПЕРЕД
 /// снеком. Тег [action] здесь не украшение: `pulseActionFailed` — ОДИН снек
@@ -2236,7 +2236,7 @@ class _EditMonitorDialogState extends State<_EditMonitorDialog> {
               isExpanded: true,
               // issue #43: без явного цвета меню выпадашки берёт canvasColor
               // (= прозрачный surface в Glass-теме) и просвечивает диалог.
-              dropdownColor: kOverlaySurface,
+              dropdownColor: context.glass.overlaySurface,
               decoration: InputDecoration(
                 labelText: l.pulsePeriodLabel,
                 border: const OutlineInputBorder(),
@@ -2656,7 +2656,7 @@ class _NewRuleDialogState extends State<_NewRuleDialog> {
                   isExpanded: true,
                   // issue #43: без явного цвета меню выпадашки берёт canvasColor
                   // (= прозрачный surface в Glass-теме) и просвечивает диалог.
-                  dropdownColor: kOverlaySurface,
+                  dropdownColor: context.glass.overlaySurface,
                   decoration: InputDecoration(
                     labelText: l.pulseRoomLabel,
                     border: const OutlineInputBorder(),
@@ -2685,7 +2685,7 @@ class _NewRuleDialogState extends State<_NewRuleDialog> {
               isExpanded: true,
               // issue #43: без явного цвета меню выпадашки берёт canvasColor
               // (= прозрачный surface в Glass-теме) и просвечивает диалог.
-              dropdownColor: kOverlaySurface,
+              dropdownColor: context.glass.overlaySurface,
               decoration: InputDecoration(
                 labelText: l.pulseMinSeverityLabel,
                 border: const OutlineInputBorder(),
@@ -2926,7 +2926,7 @@ class _NewMonitorDialogState extends State<_NewMonitorDialog> {
             DropdownButtonFormField<String>(
               initialValue: _kind,
               isExpanded: true,
-              dropdownColor: kOverlaySurface,
+              dropdownColor: context.glass.overlaySurface,
               decoration: InputDecoration(
                 labelText: l.pulseKindLabel,
                 border: const OutlineInputBorder(),
@@ -2976,7 +2976,7 @@ class _NewMonitorDialogState extends State<_NewMonitorDialog> {
               isExpanded: true,
               // issue #43: без явного цвета меню выпадашки берёт canvasColor
               // (= прозрачный surface в Glass-теме) и просвечивает диалог.
-              dropdownColor: kOverlaySurface,
+              dropdownColor: context.glass.overlaySurface,
               decoration: InputDecoration(
                 labelText: l.pulseParentFolderLabel,
                 border: const OutlineInputBorder(),
@@ -3004,7 +3004,7 @@ class _NewMonitorDialogState extends State<_NewMonitorDialog> {
               isExpanded: true,
               // issue #43: без явного цвета меню выпадашки берёт canvasColor
               // (= прозрачный surface в Glass-теме) и просвечивает диалог.
-              dropdownColor: kOverlaySurface,
+              dropdownColor: context.glass.overlaySurface,
               decoration: InputDecoration(
                 labelText: l.pulsePeriodLabel,
                 border: const OutlineInputBorder(),
@@ -3068,7 +3068,7 @@ class _NewMonitorDialogState extends State<_NewMonitorDialog> {
               DropdownButtonFormField<String>(
                 initialValue: _validation,
                 isExpanded: true,
-                dropdownColor: kOverlaySurface,
+                dropdownColor: context.glass.overlaySurface,
                 decoration: InputDecoration(
                   labelText: l.pulseProbeValidationLabel,
                   border: const OutlineInputBorder(),

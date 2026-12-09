@@ -79,6 +79,7 @@ import 'group_settings_screen.dart';
 import 'participants_card_anchor.dart';
 import '../widgets/nsg_bot_badge.dart';
 import '../widgets/nsg_modal_sheet.dart';
+import '../theme/glass_ink.dart';
 
 /// **TASK45 фаза 2**: productEntityType объектовой комнаты. Синхронно с
 /// server-side `RoomService.objectRoomEntityType` ('object'). По нему
@@ -3681,17 +3682,21 @@ class _DateSeparatorLabel extends StatelessWidget {
           // пятном чёрный под 28% давал серый, и белый текст на нём тонул.
           // Плотнее фон + тени (см. kOnWallpaperTextShadows) — вместе они
           // держат читаемость над любым пятном.
-          color: Colors.black.withValues(alpha: 0.65),
+          // Issue #243: в белой теме фон ровный и светлый — плашка белая с
+          // тёмным текстом, тени не нужны (они бы мылили тёмные буквы).
+          color: context.glass.isLight
+              ? const Color(0xF2FFFFFF)
+              : Colors.black.withValues(alpha: 0.65),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
           text,
-          style: const TextStyle(
-            color: Color(0xF2FFFFFF),
+          style: TextStyle(
+            color: context.glass.ink(0xF2),
             fontSize: 12,
             fontWeight: FontWeight.w500,
             letterSpacing: 0.2,
-            shadows: kOnWallpaperTextShadows,
+            shadows: context.glass.isLight ? null : kOnWallpaperTextShadows,
           ),
         ),
       ),
@@ -4297,8 +4302,8 @@ class _IntroCard extends StatelessWidget {
           Text(
             NsgL10n.of(context).chatIntroConnected,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xB8FFFCF8),
+            style: TextStyle(
+              color: context.glass.warm(0xB8),
               fontSize: 13.5,
               height: 1.4,
             ),
