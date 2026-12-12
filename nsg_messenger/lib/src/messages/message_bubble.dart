@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../i18n/generated/nsg_l10n.dart';
 import '../messenger_runtime.dart';
+import '../rooms/member_labels.dart' show visibleMemberLabel;
 import '../theme/highlight_surface.dart';
 import '../theme/nsg_messenger_theme.dart';
 import '../utils/relative_time.dart';
@@ -512,6 +513,11 @@ class MessageBubble extends StatelessWidget {
                         if (!isOwn && showSenderName)
                           _SenderNameLabel(
                             name: _resolveSenderName(),
+                            // **#5663**: роль отправителя в ЭТОЙ комнате.
+                            memberLabel: visibleMemberLabel(
+                              participantsByMatrixId?[message
+                                  .senderMatrixUserId],
+                            ),
                             isBot: _senderIsBot,
                             botLabel: l.supportTeamBotBadge,
                             accentColor: accent,
@@ -1043,12 +1049,17 @@ class _StatusIcon extends StatelessWidget {
 class _SenderNameLabel extends StatelessWidget {
   const _SenderNameLabel({
     required this.name,
+    this.memberLabel,
     required this.isBot,
     required this.botLabel,
     required this.accentColor,
   });
 
   final String name;
+
+  /// **#5663**: подпись участника в этой комнате («Тренер „Зенит-2014“»,
+  /// «Родитель игрока Сидоров С.»). Строкой ПОД именем; null — как раньше.
+  final String? memberLabel;
   final bool isBot;
 
   /// Локализованное «Бот» (переиспользуем `supportTeamBotBadge` — тот же
@@ -1058,8 +1069,35 @@ class _SenderNameLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final nameRow = _buildNameRow();
+    final label = memberLabel;
+    if (label == null) return nameRow;
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          nameRow,
+          Text(
+            label,
+            key: const Key('senderMemberLabel'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: accentColor.withValues(alpha: 0.75),
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNameRow() {
+    return Padding(
+      padding: EdgeInsets.only(bottom: memberLabel == null ? 2 : 0),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

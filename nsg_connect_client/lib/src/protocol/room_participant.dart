@@ -28,6 +28,7 @@ abstract class RoomParticipant implements _i1.SerializableModel {
     this.username,
     this.writeBannedUntil,
     this.participantKind,
+    this.memberLabel,
   });
 
   factory RoomParticipant({
@@ -39,6 +40,7 @@ abstract class RoomParticipant implements _i1.SerializableModel {
     String? username,
     DateTime? writeBannedUntil,
     _i3.ParticipantKind? participantKind,
+    String? memberLabel,
   }) = _RoomParticipantImpl;
 
   factory RoomParticipant.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -59,6 +61,7 @@ abstract class RoomParticipant implements _i1.SerializableModel {
           : _i3.ParticipantKind.fromJson(
               (jsonSerialization['participantKind'] as String),
             ),
+      memberLabel: jsonSerialization['memberLabel'] as String?,
     );
   }
 
@@ -92,6 +95,11 @@ abstract class RoomParticipant implements _i1.SerializableModel {
   /// — клиент трактует null как обычного пользователя.
   _i3.ParticipantKind? participantKind;
 
+  /// **#5663**: подпись участника в ЭТОЙ комнате (managed-комнаты продукта:
+  /// «Тренер „Зенит-2014“»). Заполняется только в RoomDetails.participants;
+  /// null — подписи нет или старый сервер.
+  String? memberLabel;
+
   /// Returns a shallow copy of this [RoomParticipant]
   /// with some or all fields replaced by the given arguments.
   @_i1.useResult
@@ -104,6 +112,7 @@ abstract class RoomParticipant implements _i1.SerializableModel {
     String? username,
     DateTime? writeBannedUntil,
     _i3.ParticipantKind? participantKind,
+    String? memberLabel,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -118,6 +127,7 @@ abstract class RoomParticipant implements _i1.SerializableModel {
       if (writeBannedUntil != null)
         'writeBannedUntil': writeBannedUntil?.toJson(),
       if (participantKind != null) 'participantKind': participantKind?.toJson(),
+      if (memberLabel != null) 'memberLabel': memberLabel,
     };
   }
 
@@ -139,6 +149,7 @@ class _RoomParticipantImpl extends RoomParticipant {
     String? username,
     DateTime? writeBannedUntil,
     _i3.ParticipantKind? participantKind,
+    String? memberLabel,
   }) : super._(
          messengerUserId: messengerUserId,
          matrixUserId: matrixUserId,
@@ -148,6 +159,7 @@ class _RoomParticipantImpl extends RoomParticipant {
          username: username,
          writeBannedUntil: writeBannedUntil,
          participantKind: participantKind,
+         memberLabel: memberLabel,
        );
 
   /// Returns a shallow copy of this [RoomParticipant]
@@ -163,6 +175,7 @@ class _RoomParticipantImpl extends RoomParticipant {
     Object? username = _Undefined,
     Object? writeBannedUntil = _Undefined,
     Object? participantKind = _Undefined,
+    Object? memberLabel = _Undefined,
   }) {
     return RoomParticipant(
       messengerUserId: messengerUserId ?? this.messengerUserId,
@@ -177,6 +190,7 @@ class _RoomParticipantImpl extends RoomParticipant {
       participantKind: participantKind is _i3.ParticipantKind?
           ? participantKind
           : this.participantKind,
+      memberLabel: memberLabel is String? ? memberLabel : this.memberLabel,
     );
   }
 }

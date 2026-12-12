@@ -37,10 +37,19 @@ Content-Type: application/json
 | `displayName` | string | название комнаты |
 | `sourceRevision` | int | ревизия состава; растёт на 1 при каждом изменении |
 | `idempotencyKey` | string | ключ запроса |
-| `members` | `[{externalUserId, role}]` | `role` — `reader` или `writer`; `externalUserId` — ID пользователя Futbolista |
+| `members` | `[{externalUserId, role, label?}]` | `role` — `reader` или `writer`; `externalUserId` — ID пользователя Futbolista; `label` — необязательная подпись участника в этой комнате (см. ниже) |
 | `revoked` | bool | **передавать явно**, обычно `false` |
 
 Ответ `ManagedRoomResult`: `state` (`ready` | `pending` | `revoked`), `sourceRevision`, `roomId`, `retryAfterSeconds`.
+
+### Подпись участника — `label` (#5663)
+
+`label` — роль человека в ЭТОЙ комнате: «Организатор «СЭЖ»», «Тренер «Зенит-2014»», «Родитель игрока Сидоров С.». Имя не включать: SDK показывает подпись строкой под именем отправителя в ленте и вместо matrix id в списке участников. У одного человека в разных комнатах подписи свои.
+
+- Необязательна. Без `label` (или с пустой строкой) всё работает как раньше; старые вызовы не меняются.
+- Сервер нормализует: trim, переводы строк и управляющие символы → пробел, длина ≤ 128 символов — длиннее обрезается с «…». Подпись не бывает причиной отказа `replace`.
+- Смена подписи — смена состава: новая `sourceRevision` и новый `idempotencyKey`. Членство при этом не пересоздаётся. Открытая комната у участников обновляется сама (событие `roomStateChanged{roomStateField: memberLabel}`).
+- В Matrix подпись хранится state-событием `me.nsg.member_label` от сервисного участника (`state_key` — matrix id участника); сам участник её поменять не может.
 
 `pending` означает, что состав принят, но ещё не применён. Например, участник ни разу не входил в чат, и для него нет идентичности. Повторите тот же запрос через `retryAfterSeconds`.
 

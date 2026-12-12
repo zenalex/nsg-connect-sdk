@@ -37,6 +37,9 @@ abstract class IdentityMapping implements _i1.SerializableModel {
     required this.externalUserId,
     required this.createdAt,
     this.profileRole,
+    this.profileNick,
+    this.profilePhone,
+    this.profileEmail,
   });
 
   factory IdentityMapping({
@@ -49,6 +52,9 @@ abstract class IdentityMapping implements _i1.SerializableModel {
     required String externalUserId,
     required DateTime createdAt,
     String? profileRole,
+    String? profileNick,
+    String? profilePhone,
+    String? profileEmail,
   }) = _IdentityMappingImpl;
 
   factory IdentityMapping.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -66,6 +72,9 @@ abstract class IdentityMapping implements _i1.SerializableModel {
         jsonSerialization['createdAt'],
       ),
       profileRole: jsonSerialization['profileRole'] as String?,
+      profileNick: jsonSerialization['profileNick'] as String?,
+      profilePhone: jsonSerialization['profilePhone'] as String?,
+      profileEmail: jsonSerialization['profileEmail'] as String?,
     );
   }
 
@@ -93,6 +102,15 @@ abstract class IdentityMapping implements _i1.SerializableModel {
   /// инбоксе поддержки «Имя · Роль». null — продукт роль не сообщал.
   String? profileRole;
 
+  /// Контакты человека в продукте по последнему входу (claims `nick`,
+  /// `phone`, `email`). Видны операторам в инбоксе поддержки и ищутся
+  /// там. null — продукт не сообщал; пустой claim известное не стирает.
+  String? profileNick;
+
+  String? profilePhone;
+
+  String? profileEmail;
+
   /// Returns a shallow copy of this [IdentityMapping]
   /// with some or all fields replaced by the given arguments.
   @_i1.useResult
@@ -106,6 +124,9 @@ abstract class IdentityMapping implements _i1.SerializableModel {
     String? externalUserId,
     DateTime? createdAt,
     String? profileRole,
+    String? profileNick,
+    String? profilePhone,
+    String? profileEmail,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -120,6 +141,9 @@ abstract class IdentityMapping implements _i1.SerializableModel {
       'externalUserId': externalUserId,
       'createdAt': createdAt.toJson(),
       if (profileRole != null) 'profileRole': profileRole,
+      if (profileNick != null) 'profileNick': profileNick,
+      if (profilePhone != null) 'profilePhone': profilePhone,
+      if (profileEmail != null) 'profileEmail': profileEmail,
     };
   }
 
@@ -142,6 +166,9 @@ class _IdentityMappingImpl extends IdentityMapping {
     required String externalUserId,
     required DateTime createdAt,
     String? profileRole,
+    String? profileNick,
+    String? profilePhone,
+    String? profileEmail,
   }) : super._(
          id: id,
          messengerUserId: messengerUserId,
@@ -152,6 +179,9 @@ class _IdentityMappingImpl extends IdentityMapping {
          externalUserId: externalUserId,
          createdAt: createdAt,
          profileRole: profileRole,
+         profileNick: profileNick,
+         profilePhone: profilePhone,
+         profileEmail: profileEmail,
        );
 
   /// Returns a shallow copy of this [IdentityMapping]
@@ -168,6 +198,9 @@ class _IdentityMappingImpl extends IdentityMapping {
     String? externalUserId,
     DateTime? createdAt,
     Object? profileRole = _Undefined,
+    Object? profileNick = _Undefined,
+    Object? profilePhone = _Undefined,
+    Object? profileEmail = _Undefined,
   }) {
     return IdentityMapping(
       id: id is int? ? id : this.id,
@@ -179,6 +212,9 @@ class _IdentityMappingImpl extends IdentityMapping {
       externalUserId: externalUserId ?? this.externalUserId,
       createdAt: createdAt ?? this.createdAt,
       profileRole: profileRole is String? ? profileRole : this.profileRole,
+      profileNick: profileNick is String? ? profileNick : this.profileNick,
+      profilePhone: profilePhone is String? ? profilePhone : this.profilePhone,
+      profileEmail: profileEmail is String? ? profileEmail : this.profileEmail,
     );
   }
 }

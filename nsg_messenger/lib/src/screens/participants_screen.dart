@@ -3,6 +3,7 @@ import 'package:nsg_connect_client/nsg_connect_client.dart';
 
 import '../i18n/generated/nsg_l10n.dart';
 import '../messenger_runtime.dart';
+import '../rooms/member_labels.dart' show visibleMemberLabel;
 import '../rooms/nsg_messenger_rooms.dart';
 import '../rooms/participant_action_sheet.dart';
 import '../rooms/role_badge.dart';
@@ -188,12 +189,22 @@ class _ParticipantsScreenState extends State<ParticipantsScreen> {
                         ],
                       ],
                     ),
-                    subtitle: Text(
-                      p.matrixUserId,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 11),
-                    ),
+                    // **#5663**: подпись участника в этой комнате
+                    // («Тренер „Зенит-2014“») вместо технического matrix id;
+                    // без подписи — как раньше.
+                    subtitle: visibleMemberLabel(p) != null
+                        ? Text(
+                            visibleMemberLabel(p)!,
+                            key: const Key('participantMemberLabel'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          )
+                        : Text(
+                            p.matrixUserId,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 11),
+                          ),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [

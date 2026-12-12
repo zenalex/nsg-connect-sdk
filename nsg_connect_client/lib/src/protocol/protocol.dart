@@ -10,7 +10,6 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
 import 'announcement.dart' as _i2;
 import 'announcement_recipient.dart' as _i3;
@@ -243,138 +242,139 @@ import 'room_bot_commands.dart' as _i229;
 import 'room_delivery_backstop.dart' as _i230;
 import 'room_details.dart' as _i231;
 import 'room_list_page.dart' as _i232;
-import 'room_membership.dart' as _i233;
-import 'room_participant.dart' as _i234;
-import 'room_summary.dart' as _i235;
-import 'room_task_stats.dart' as _i236;
-import 'room_task_view.dart' as _i237;
-import 'sticker.dart' as _i238;
-import 'sticker_pack.dart' as _i239;
-import 'sticker_pack_view.dart' as _i240;
-import 'support_event_attestation.dart' as _i241;
-import 'support_sender_identity.dart' as _i242;
-import 'support_team.dart' as _i243;
-import 'support_team_exclusion.dart' as _i244;
-import 'support_team_member.dart' as _i245;
-import 'support_team_member_view.dart' as _i246;
-import 'support_team_view.dart' as _i247;
-import 'task_link.dart' as _i248;
-import 'task_manager_config.dart' as _i249;
-import 'team.dart' as _i250;
-import 'team_member.dart' as _i251;
-import 'team_member_view.dart' as _i252;
-import 'team_view.dart' as _i253;
-import 'tenant.dart' as _i254;
-import 'tenant_support_member.dart' as _i255;
-import 'tenant_support_member_view.dart' as _i256;
-import 'thread_read_state.dart' as _i257;
-import 'ticket.dart' as _i258;
-import 'ticket_event.dart' as _i259;
-import 'ticket_view.dart' as _i260;
-import 'trust_redeem_result.dart' as _i261;
-import 'trust_token.dart' as _i262;
-import 'trust_token_issued.dart' as _i263;
-import 'turn_credentials.dart' as _i264;
-import 'webhook_delivery.dart' as _i265;
-import 'webhook_event_message.dart' as _i266;
-import 'webhook_subscription.dart' as _i267;
+import 'room_member_label.dart' as _i233;
+import 'room_membership.dart' as _i234;
+import 'room_participant.dart' as _i235;
+import 'room_summary.dart' as _i236;
+import 'room_task_stats.dart' as _i237;
+import 'room_task_view.dart' as _i238;
+import 'sticker.dart' as _i239;
+import 'sticker_pack.dart' as _i240;
+import 'sticker_pack_view.dart' as _i241;
+import 'support_event_attestation.dart' as _i242;
+import 'support_sender_identity.dart' as _i243;
+import 'support_team.dart' as _i244;
+import 'support_team_exclusion.dart' as _i245;
+import 'support_team_member.dart' as _i246;
+import 'support_team_member_view.dart' as _i247;
+import 'support_team_view.dart' as _i248;
+import 'task_link.dart' as _i249;
+import 'task_manager_config.dart' as _i250;
+import 'team.dart' as _i251;
+import 'team_member.dart' as _i252;
+import 'team_member_view.dart' as _i253;
+import 'team_view.dart' as _i254;
+import 'tenant.dart' as _i255;
+import 'tenant_support_member.dart' as _i256;
+import 'tenant_support_member_view.dart' as _i257;
+import 'thread_read_state.dart' as _i258;
+import 'ticket.dart' as _i259;
+import 'ticket_event.dart' as _i260;
+import 'ticket_view.dart' as _i261;
+import 'trust_redeem_result.dart' as _i262;
+import 'trust_token.dart' as _i263;
+import 'trust_token_issued.dart' as _i264;
+import 'turn_credentials.dart' as _i265;
+import 'webhook_delivery.dart' as _i266;
+import 'webhook_event_message.dart' as _i267;
+import 'webhook_subscription.dart' as _i268;
 import 'package:nsg_connect_client/src/protocol/webhook_subscription.dart'
-    as _i268;
-import 'package:nsg_connect_client/src/protocol/webhook_delivery.dart' as _i269;
-import 'package:nsg_connect_client/src/protocol/announcement.dart' as _i270;
-import 'package:nsg_connect_client/src/protocol/bot_audit_event.dart' as _i271;
-import 'package:nsg_connect_client/src/protocol/bot.dart' as _i272;
-import 'package:nsg_connect_client/src/protocol/room_summary.dart' as _i273;
-import 'package:nsg_connect_client/src/protocol/available_bot.dart' as _i274;
+    as _i269;
+import 'package:nsg_connect_client/src/protocol/webhook_delivery.dart' as _i270;
+import 'package:nsg_connect_client/src/protocol/announcement.dart' as _i271;
+import 'package:nsg_connect_client/src/protocol/bot_audit_event.dart' as _i272;
+import 'package:nsg_connect_client/src/protocol/bot.dart' as _i273;
+import 'package:nsg_connect_client/src/protocol/room_summary.dart' as _i274;
+import 'package:nsg_connect_client/src/protocol/available_bot.dart' as _i275;
 import 'package:nsg_connect_client/src/protocol/bot_integration_view.dart'
-    as _i275;
-import 'package:nsg_connect_client/src/protocol/connect_tenant_status.dart'
     as _i276;
-import 'package:nsg_connect_client/src/protocol/product_delivery_health.dart'
+import 'package:nsg_connect_client/src/protocol/connect_tenant_status.dart'
     as _i277;
-import 'package:nsg_connect_client/src/protocol/tenant_support_member_view.dart'
+import 'package:nsg_connect_client/src/protocol/product_delivery_health.dart'
     as _i278;
-import 'package:nsg_connect_client/src/protocol/product_admin_view.dart'
+import 'package:nsg_connect_client/src/protocol/tenant_support_member_view.dart'
     as _i279;
-import 'package:nsg_connect_client/src/protocol/connect_key_audit_event.dart'
+import 'package:nsg_connect_client/src/protocol/product_admin_view.dart'
     as _i280;
-import 'package:nsg_connect_client/src/protocol/team_view.dart' as _i281;
-import 'package:nsg_connect_client/src/protocol/team_member_view.dart' as _i282;
+import 'package:nsg_connect_client/src/protocol/connect_key_audit_event.dart'
+    as _i281;
+import 'package:nsg_connect_client/src/protocol/team_view.dart' as _i282;
+import 'package:nsg_connect_client/src/protocol/team_member_view.dart' as _i283;
 import 'package:nsg_connect_client/src/protocol/crm/crm_user_view.dart'
-    as _i283;
-import 'package:nsg_connect_client/src/protocol/crm/crm_personal_grant_view.dart'
     as _i284;
-import 'package:nsg_connect_client/src/protocol/crm/crm_company_view.dart'
+import 'package:nsg_connect_client/src/protocol/crm/crm_personal_grant_view.dart'
     as _i285;
-import 'package:nsg_connect_client/src/protocol/crm/crm_contact_view.dart'
+import 'package:nsg_connect_client/src/protocol/crm/crm_company_view.dart'
     as _i286;
-import 'package:nsg_connect_client/src/protocol/crm/crm_entity_kind.dart'
+import 'package:nsg_connect_client/src/protocol/crm/crm_contact_view.dart'
     as _i287;
-import 'package:nsg_connect_client/src/protocol/crm/crm_deal_view.dart'
+import 'package:nsg_connect_client/src/protocol/crm/crm_entity_kind.dart'
     as _i288;
-import 'package:nsg_connect_client/src/protocol/crm/crm_activity_view.dart'
+import 'package:nsg_connect_client/src/protocol/crm/crm_deal_view.dart'
     as _i289;
-import 'package:nsg_connect_client/src/protocol/delivery_recipient_status.dart'
+import 'package:nsg_connect_client/src/protocol/crm/crm_activity_view.dart'
     as _i290;
-import 'package:nsg_connect_client/src/protocol/device_session_info.dart'
+import 'package:nsg_connect_client/src/protocol/delivery_recipient_status.dart'
     as _i291;
-import 'package:nsg_connect_client/src/protocol/incoming_webhook.dart' as _i292;
+import 'package:nsg_connect_client/src/protocol/device_session_info.dart'
+    as _i292;
+import 'package:nsg_connect_client/src/protocol/incoming_webhook.dart' as _i293;
 import 'package:nsg_connect_client/src/protocol/managed_room_member.dart'
-    as _i293;
-import 'package:nsg_connect_client/src/protocol/feedback_card_field.dart'
     as _i294;
-import 'package:nsg_connect_client/src/protocol/bot_command.dart' as _i295;
+import 'package:nsg_connect_client/src/protocol/feedback_card_field.dart'
+    as _i295;
+import 'package:nsg_connect_client/src/protocol/bot_command.dart' as _i296;
 import 'package:nsg_connect_client/src/protocol/room_bot_commands.dart'
-    as _i296;
-import 'package:nsg_connect_client/src/protocol/messenger_message.dart'
     as _i297;
-import 'package:nsg_connect_client/src/protocol/call_ice_candidate.dart'
+import 'package:nsg_connect_client/src/protocol/messenger_message.dart'
     as _i298;
-import 'package:nsg_connect_client/src/protocol/call_history_entry.dart'
+import 'package:nsg_connect_client/src/protocol/call_ice_candidate.dart'
     as _i299;
-import 'package:nsg_connect_client/src/protocol/messenger_event.dart' as _i300;
+import 'package:nsg_connect_client/src/protocol/call_history_entry.dart'
+    as _i300;
+import 'package:nsg_connect_client/src/protocol/messenger_event.dart' as _i301;
 import 'package:nsg_connect_client/src/protocol/link_preview_view.dart'
-    as _i301;
-import 'package:nsg_connect_client/src/protocol/room_participant.dart' as _i302;
-import 'package:nsg_connect_client/src/protocol/ticket_view.dart' as _i303;
+    as _i302;
+import 'package:nsg_connect_client/src/protocol/room_participant.dart' as _i303;
+import 'package:nsg_connect_client/src/protocol/ticket_view.dart' as _i304;
 import 'package:nsg_connect_client/src/protocol/announcement_view.dart'
-    as _i304;
-import 'package:nsg_connect_client/src/protocol/room_task_view.dart' as _i305;
-import 'package:nsg_connect_client/src/protocol/presence_info.dart' as _i306;
-import 'package:nsg_connect_client/src/protocol/chat_folder_view.dart' as _i307;
+    as _i305;
+import 'package:nsg_connect_client/src/protocol/room_task_view.dart' as _i306;
+import 'package:nsg_connect_client/src/protocol/presence_info.dart' as _i307;
+import 'package:nsg_connect_client/src/protocol/chat_folder_view.dart' as _i308;
 import 'package:nsg_connect_client/src/protocol/contact_request_view.dart'
-    as _i308;
-import 'package:nsg_connect_client/src/protocol/contact_label.dart' as _i309;
+    as _i309;
+import 'package:nsg_connect_client/src/protocol/contact_label.dart' as _i310;
 import 'package:nsg_connect_client/src/protocol/contact_label_assignment.dart'
-    as _i310;
-import 'package:nsg_connect_client/src/protocol/product_object_room.dart'
     as _i311;
-import 'package:nsg_connect_client/src/protocol/product.dart' as _i312;
+import 'package:nsg_connect_client/src/protocol/product_object_room.dart'
+    as _i312;
+import 'package:nsg_connect_client/src/protocol/product.dart' as _i313;
 import 'package:nsg_connect_client/src/protocol/profile_translation.dart'
-    as _i313;
-import 'package:nsg_connect_client/src/protocol/product_announcement_view.dart'
     as _i314;
-import 'package:nsg_connect_client/src/protocol/pulse_folder.dart' as _i315;
-import 'package:nsg_connect_client/src/protocol/pulse_monitor.dart' as _i316;
-import 'package:nsg_connect_client/src/protocol/pulse_alert_rule.dart' as _i317;
-import 'package:nsg_connect_client/src/protocol/pulse_incident.dart' as _i318;
+import 'package:nsg_connect_client/src/protocol/product_announcement_view.dart'
+    as _i315;
+import 'package:nsg_connect_client/src/protocol/pulse_folder.dart' as _i316;
+import 'package:nsg_connect_client/src/protocol/pulse_monitor.dart' as _i317;
+import 'package:nsg_connect_client/src/protocol/pulse_alert_rule.dart' as _i318;
+import 'package:nsg_connect_client/src/protocol/pulse_incident.dart' as _i319;
 import 'package:nsg_connect_client/src/protocol/pulse_access_entry.dart'
-    as _i319;
-import 'package:nsg_connect_client/src/protocol/pulse_member_view.dart'
     as _i320;
-import 'package:nsg_connect_client/src/protocol/pulse_access_audit_event.dart'
+import 'package:nsg_connect_client/src/protocol/pulse_member_view.dart'
     as _i321;
-import 'package:nsg_connect_client/src/protocol/pulse_tls_probe.dart' as _i322;
+import 'package:nsg_connect_client/src/protocol/pulse_access_audit_event.dart'
+    as _i322;
+import 'package:nsg_connect_client/src/protocol/pulse_tls_probe.dart' as _i323;
 import 'package:nsg_connect_client/src/protocol/pulse_value_threshold.dart'
-    as _i323;
-import 'package:nsg_connect_client/src/protocol/pulse_probe_allowlist_entry.dart'
     as _i324;
-import 'package:nsg_connect_client/src/protocol/sticker_pack_view.dart'
+import 'package:nsg_connect_client/src/protocol/pulse_probe_allowlist_entry.dart'
     as _i325;
-import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
+import 'package:nsg_connect_client/src/protocol/sticker_pack_view.dart'
     as _i326;
-import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
+import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _i327;
+import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
+    as _i328;
 export 'announcement.dart';
 export 'announcement_recipient.dart';
 export 'announcement_seen.dart';
@@ -606,6 +606,7 @@ export 'room_bot_commands.dart';
 export 'room_delivery_backstop.dart';
 export 'room_details.dart';
 export 'room_list_page.dart';
+export 'room_member_label.dart';
 export 'room_membership.dart';
 export 'room_participant.dart';
 export 'room_summary.dart';
@@ -1370,110 +1371,113 @@ class Protocol extends _i1.SerializationManager {
     if (t == _i232.RoomListPage) {
       return _i232.RoomListPage.fromJson(data) as T;
     }
-    if (t == _i233.RoomMembership) {
-      return _i233.RoomMembership.fromJson(data) as T;
+    if (t == _i233.RoomMemberLabel) {
+      return _i233.RoomMemberLabel.fromJson(data) as T;
     }
-    if (t == _i234.RoomParticipant) {
-      return _i234.RoomParticipant.fromJson(data) as T;
+    if (t == _i234.RoomMembership) {
+      return _i234.RoomMembership.fromJson(data) as T;
     }
-    if (t == _i235.RoomSummary) {
-      return _i235.RoomSummary.fromJson(data) as T;
+    if (t == _i235.RoomParticipant) {
+      return _i235.RoomParticipant.fromJson(data) as T;
     }
-    if (t == _i236.RoomTaskStats) {
-      return _i236.RoomTaskStats.fromJson(data) as T;
+    if (t == _i236.RoomSummary) {
+      return _i236.RoomSummary.fromJson(data) as T;
     }
-    if (t == _i237.RoomTaskView) {
-      return _i237.RoomTaskView.fromJson(data) as T;
+    if (t == _i237.RoomTaskStats) {
+      return _i237.RoomTaskStats.fromJson(data) as T;
     }
-    if (t == _i238.Sticker) {
-      return _i238.Sticker.fromJson(data) as T;
+    if (t == _i238.RoomTaskView) {
+      return _i238.RoomTaskView.fromJson(data) as T;
     }
-    if (t == _i239.StickerPack) {
-      return _i239.StickerPack.fromJson(data) as T;
+    if (t == _i239.Sticker) {
+      return _i239.Sticker.fromJson(data) as T;
     }
-    if (t == _i240.StickerPackView) {
-      return _i240.StickerPackView.fromJson(data) as T;
+    if (t == _i240.StickerPack) {
+      return _i240.StickerPack.fromJson(data) as T;
     }
-    if (t == _i241.SupportEventAttestation) {
-      return _i241.SupportEventAttestation.fromJson(data) as T;
+    if (t == _i241.StickerPackView) {
+      return _i241.StickerPackView.fromJson(data) as T;
     }
-    if (t == _i242.SupportSenderIdentity) {
-      return _i242.SupportSenderIdentity.fromJson(data) as T;
+    if (t == _i242.SupportEventAttestation) {
+      return _i242.SupportEventAttestation.fromJson(data) as T;
     }
-    if (t == _i243.SupportTeam) {
-      return _i243.SupportTeam.fromJson(data) as T;
+    if (t == _i243.SupportSenderIdentity) {
+      return _i243.SupportSenderIdentity.fromJson(data) as T;
     }
-    if (t == _i244.SupportTeamExclusion) {
-      return _i244.SupportTeamExclusion.fromJson(data) as T;
+    if (t == _i244.SupportTeam) {
+      return _i244.SupportTeam.fromJson(data) as T;
     }
-    if (t == _i245.SupportTeamMember) {
-      return _i245.SupportTeamMember.fromJson(data) as T;
+    if (t == _i245.SupportTeamExclusion) {
+      return _i245.SupportTeamExclusion.fromJson(data) as T;
     }
-    if (t == _i246.SupportTeamMemberView) {
-      return _i246.SupportTeamMemberView.fromJson(data) as T;
+    if (t == _i246.SupportTeamMember) {
+      return _i246.SupportTeamMember.fromJson(data) as T;
     }
-    if (t == _i247.SupportTeamView) {
-      return _i247.SupportTeamView.fromJson(data) as T;
+    if (t == _i247.SupportTeamMemberView) {
+      return _i247.SupportTeamMemberView.fromJson(data) as T;
     }
-    if (t == _i248.TaskLink) {
-      return _i248.TaskLink.fromJson(data) as T;
+    if (t == _i248.SupportTeamView) {
+      return _i248.SupportTeamView.fromJson(data) as T;
     }
-    if (t == _i249.TaskManagerConfig) {
-      return _i249.TaskManagerConfig.fromJson(data) as T;
+    if (t == _i249.TaskLink) {
+      return _i249.TaskLink.fromJson(data) as T;
     }
-    if (t == _i250.Team) {
-      return _i250.Team.fromJson(data) as T;
+    if (t == _i250.TaskManagerConfig) {
+      return _i250.TaskManagerConfig.fromJson(data) as T;
     }
-    if (t == _i251.TeamMember) {
-      return _i251.TeamMember.fromJson(data) as T;
+    if (t == _i251.Team) {
+      return _i251.Team.fromJson(data) as T;
     }
-    if (t == _i252.TeamMemberView) {
-      return _i252.TeamMemberView.fromJson(data) as T;
+    if (t == _i252.TeamMember) {
+      return _i252.TeamMember.fromJson(data) as T;
     }
-    if (t == _i253.TeamView) {
-      return _i253.TeamView.fromJson(data) as T;
+    if (t == _i253.TeamMemberView) {
+      return _i253.TeamMemberView.fromJson(data) as T;
     }
-    if (t == _i254.Tenant) {
-      return _i254.Tenant.fromJson(data) as T;
+    if (t == _i254.TeamView) {
+      return _i254.TeamView.fromJson(data) as T;
     }
-    if (t == _i255.TenantSupportMember) {
-      return _i255.TenantSupportMember.fromJson(data) as T;
+    if (t == _i255.Tenant) {
+      return _i255.Tenant.fromJson(data) as T;
     }
-    if (t == _i256.TenantSupportMemberView) {
-      return _i256.TenantSupportMemberView.fromJson(data) as T;
+    if (t == _i256.TenantSupportMember) {
+      return _i256.TenantSupportMember.fromJson(data) as T;
     }
-    if (t == _i257.ThreadReadState) {
-      return _i257.ThreadReadState.fromJson(data) as T;
+    if (t == _i257.TenantSupportMemberView) {
+      return _i257.TenantSupportMemberView.fromJson(data) as T;
     }
-    if (t == _i258.Ticket) {
-      return _i258.Ticket.fromJson(data) as T;
+    if (t == _i258.ThreadReadState) {
+      return _i258.ThreadReadState.fromJson(data) as T;
     }
-    if (t == _i259.TicketEvent) {
-      return _i259.TicketEvent.fromJson(data) as T;
+    if (t == _i259.Ticket) {
+      return _i259.Ticket.fromJson(data) as T;
     }
-    if (t == _i260.TicketView) {
-      return _i260.TicketView.fromJson(data) as T;
+    if (t == _i260.TicketEvent) {
+      return _i260.TicketEvent.fromJson(data) as T;
     }
-    if (t == _i261.TrustRedeemResult) {
-      return _i261.TrustRedeemResult.fromJson(data) as T;
+    if (t == _i261.TicketView) {
+      return _i261.TicketView.fromJson(data) as T;
     }
-    if (t == _i262.TrustToken) {
-      return _i262.TrustToken.fromJson(data) as T;
+    if (t == _i262.TrustRedeemResult) {
+      return _i262.TrustRedeemResult.fromJson(data) as T;
     }
-    if (t == _i263.TrustTokenIssued) {
-      return _i263.TrustTokenIssued.fromJson(data) as T;
+    if (t == _i263.TrustToken) {
+      return _i263.TrustToken.fromJson(data) as T;
     }
-    if (t == _i264.TurnCredentials) {
-      return _i264.TurnCredentials.fromJson(data) as T;
+    if (t == _i264.TrustTokenIssued) {
+      return _i264.TrustTokenIssued.fromJson(data) as T;
     }
-    if (t == _i265.WebhookDelivery) {
-      return _i265.WebhookDelivery.fromJson(data) as T;
+    if (t == _i265.TurnCredentials) {
+      return _i265.TurnCredentials.fromJson(data) as T;
     }
-    if (t == _i266.WebhookEventMessage) {
-      return _i266.WebhookEventMessage.fromJson(data) as T;
+    if (t == _i266.WebhookDelivery) {
+      return _i266.WebhookDelivery.fromJson(data) as T;
     }
-    if (t == _i267.WebhookSubscription) {
-      return _i267.WebhookSubscription.fromJson(data) as T;
+    if (t == _i267.WebhookEventMessage) {
+      return _i267.WebhookEventMessage.fromJson(data) as T;
+    }
+    if (t == _i268.WebhookSubscription) {
+      return _i268.WebhookSubscription.fromJson(data) as T;
     }
     if (t == _i1.getType<_i2.Announcement?>()) {
       return (data != null ? _i2.Announcement.fromJson(data) : null) as T;
@@ -2397,124 +2401,127 @@ class Protocol extends _i1.SerializationManager {
     if (t == _i1.getType<_i232.RoomListPage?>()) {
       return (data != null ? _i232.RoomListPage.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i233.RoomMembership?>()) {
-      return (data != null ? _i233.RoomMembership.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i233.RoomMemberLabel?>()) {
+      return (data != null ? _i233.RoomMemberLabel.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i234.RoomParticipant?>()) {
-      return (data != null ? _i234.RoomParticipant.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i234.RoomMembership?>()) {
+      return (data != null ? _i234.RoomMembership.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i235.RoomSummary?>()) {
-      return (data != null ? _i235.RoomSummary.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i235.RoomParticipant?>()) {
+      return (data != null ? _i235.RoomParticipant.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i236.RoomTaskStats?>()) {
-      return (data != null ? _i236.RoomTaskStats.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i236.RoomSummary?>()) {
+      return (data != null ? _i236.RoomSummary.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i237.RoomTaskView?>()) {
-      return (data != null ? _i237.RoomTaskView.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i237.RoomTaskStats?>()) {
+      return (data != null ? _i237.RoomTaskStats.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i238.Sticker?>()) {
-      return (data != null ? _i238.Sticker.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i238.RoomTaskView?>()) {
+      return (data != null ? _i238.RoomTaskView.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i239.StickerPack?>()) {
-      return (data != null ? _i239.StickerPack.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i239.Sticker?>()) {
+      return (data != null ? _i239.Sticker.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i240.StickerPackView?>()) {
-      return (data != null ? _i240.StickerPackView.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i240.StickerPack?>()) {
+      return (data != null ? _i240.StickerPack.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i241.SupportEventAttestation?>()) {
+    if (t == _i1.getType<_i241.StickerPackView?>()) {
+      return (data != null ? _i241.StickerPackView.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i242.SupportEventAttestation?>()) {
       return (data != null
-              ? _i241.SupportEventAttestation.fromJson(data)
+              ? _i242.SupportEventAttestation.fromJson(data)
               : null)
           as T;
     }
-    if (t == _i1.getType<_i242.SupportSenderIdentity?>()) {
-      return (data != null ? _i242.SupportSenderIdentity.fromJson(data) : null)
+    if (t == _i1.getType<_i243.SupportSenderIdentity?>()) {
+      return (data != null ? _i243.SupportSenderIdentity.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i243.SupportTeam?>()) {
-      return (data != null ? _i243.SupportTeam.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i244.SupportTeam?>()) {
+      return (data != null ? _i244.SupportTeam.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i244.SupportTeamExclusion?>()) {
-      return (data != null ? _i244.SupportTeamExclusion.fromJson(data) : null)
+    if (t == _i1.getType<_i245.SupportTeamExclusion?>()) {
+      return (data != null ? _i245.SupportTeamExclusion.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i245.SupportTeamMember?>()) {
-      return (data != null ? _i245.SupportTeamMember.fromJson(data) : null)
+    if (t == _i1.getType<_i246.SupportTeamMember?>()) {
+      return (data != null ? _i246.SupportTeamMember.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i246.SupportTeamMemberView?>()) {
-      return (data != null ? _i246.SupportTeamMemberView.fromJson(data) : null)
+    if (t == _i1.getType<_i247.SupportTeamMemberView?>()) {
+      return (data != null ? _i247.SupportTeamMemberView.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i247.SupportTeamView?>()) {
-      return (data != null ? _i247.SupportTeamView.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i248.SupportTeamView?>()) {
+      return (data != null ? _i248.SupportTeamView.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i248.TaskLink?>()) {
-      return (data != null ? _i248.TaskLink.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i249.TaskLink?>()) {
+      return (data != null ? _i249.TaskLink.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i249.TaskManagerConfig?>()) {
-      return (data != null ? _i249.TaskManagerConfig.fromJson(data) : null)
+    if (t == _i1.getType<_i250.TaskManagerConfig?>()) {
+      return (data != null ? _i250.TaskManagerConfig.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i250.Team?>()) {
-      return (data != null ? _i250.Team.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i251.Team?>()) {
+      return (data != null ? _i251.Team.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i251.TeamMember?>()) {
-      return (data != null ? _i251.TeamMember.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i252.TeamMember?>()) {
+      return (data != null ? _i252.TeamMember.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i252.TeamMemberView?>()) {
-      return (data != null ? _i252.TeamMemberView.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i253.TeamMemberView?>()) {
+      return (data != null ? _i253.TeamMemberView.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i253.TeamView?>()) {
-      return (data != null ? _i253.TeamView.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i254.TeamView?>()) {
+      return (data != null ? _i254.TeamView.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i254.Tenant?>()) {
-      return (data != null ? _i254.Tenant.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i255.Tenant?>()) {
+      return (data != null ? _i255.Tenant.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i255.TenantSupportMember?>()) {
-      return (data != null ? _i255.TenantSupportMember.fromJson(data) : null)
+    if (t == _i1.getType<_i256.TenantSupportMember?>()) {
+      return (data != null ? _i256.TenantSupportMember.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i256.TenantSupportMemberView?>()) {
+    if (t == _i1.getType<_i257.TenantSupportMemberView?>()) {
       return (data != null
-              ? _i256.TenantSupportMemberView.fromJson(data)
+              ? _i257.TenantSupportMemberView.fromJson(data)
               : null)
           as T;
     }
-    if (t == _i1.getType<_i257.ThreadReadState?>()) {
-      return (data != null ? _i257.ThreadReadState.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i258.ThreadReadState?>()) {
+      return (data != null ? _i258.ThreadReadState.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i258.Ticket?>()) {
-      return (data != null ? _i258.Ticket.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i259.Ticket?>()) {
+      return (data != null ? _i259.Ticket.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i259.TicketEvent?>()) {
-      return (data != null ? _i259.TicketEvent.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i260.TicketEvent?>()) {
+      return (data != null ? _i260.TicketEvent.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i260.TicketView?>()) {
-      return (data != null ? _i260.TicketView.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i261.TicketView?>()) {
+      return (data != null ? _i261.TicketView.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i261.TrustRedeemResult?>()) {
-      return (data != null ? _i261.TrustRedeemResult.fromJson(data) : null)
+    if (t == _i1.getType<_i262.TrustRedeemResult?>()) {
+      return (data != null ? _i262.TrustRedeemResult.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i262.TrustToken?>()) {
-      return (data != null ? _i262.TrustToken.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i263.TrustToken?>()) {
+      return (data != null ? _i263.TrustToken.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i263.TrustTokenIssued?>()) {
-      return (data != null ? _i263.TrustTokenIssued.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i264.TrustTokenIssued?>()) {
+      return (data != null ? _i264.TrustTokenIssued.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i264.TurnCredentials?>()) {
-      return (data != null ? _i264.TurnCredentials.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i265.TurnCredentials?>()) {
+      return (data != null ? _i265.TurnCredentials.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i265.WebhookDelivery?>()) {
-      return (data != null ? _i265.WebhookDelivery.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i266.WebhookDelivery?>()) {
+      return (data != null ? _i266.WebhookDelivery.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i266.WebhookEventMessage?>()) {
-      return (data != null ? _i266.WebhookEventMessage.fromJson(data) : null)
+    if (t == _i1.getType<_i267.WebhookEventMessage?>()) {
+      return (data != null ? _i267.WebhookEventMessage.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i267.WebhookSubscription?>()) {
-      return (data != null ? _i267.WebhookSubscription.fromJson(data) : null)
+    if (t == _i1.getType<_i268.WebhookSubscription?>()) {
+      return (data != null ? _i268.WebhookSubscription.fromJson(data) : null)
           as T;
     }
     if (t == List<_i15.BotCommand>) {
@@ -2649,113 +2656,127 @@ class Protocol extends _i1.SerializationManager {
               .toList()
           as T;
     }
-    if (t == List<_i234.RoomParticipant>) {
+    if (t == List<_i235.RoomParticipant>) {
       return (data as List)
-              .map((e) => deserialize<_i234.RoomParticipant>(e))
+              .map((e) => deserialize<_i235.RoomParticipant>(e))
               .toList()
           as T;
     }
-    if (t == List<_i235.RoomSummary>) {
+    if (t == List<_i233.RoomMemberLabel>) {
       return (data as List)
-              .map((e) => deserialize<_i235.RoomSummary>(e))
+              .map((e) => deserialize<_i233.RoomMemberLabel>(e))
               .toList()
           as T;
     }
-    if (t == List<_i238.Sticker>) {
-      return (data as List).map((e) => deserialize<_i238.Sticker>(e)).toList()
+    if (t == _i1.getType<List<_i233.RoomMemberLabel>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_i233.RoomMemberLabel>(e))
+                    .toList()
+              : null)
           as T;
     }
-    if (t == List<_i246.SupportTeamMemberView>) {
+    if (t == List<_i236.RoomSummary>) {
       return (data as List)
-              .map((e) => deserialize<_i246.SupportTeamMemberView>(e))
+              .map((e) => deserialize<_i236.RoomSummary>(e))
               .toList()
           as T;
     }
-    if (t == List<_i268.WebhookSubscription>) {
+    if (t == List<_i239.Sticker>) {
+      return (data as List).map((e) => deserialize<_i239.Sticker>(e)).toList()
+          as T;
+    }
+    if (t == List<_i247.SupportTeamMemberView>) {
       return (data as List)
-              .map((e) => deserialize<_i268.WebhookSubscription>(e))
+              .map((e) => deserialize<_i247.SupportTeamMemberView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i269.WebhookDelivery>) {
+    if (t == List<_i269.WebhookSubscription>) {
       return (data as List)
-              .map((e) => deserialize<_i269.WebhookDelivery>(e))
+              .map((e) => deserialize<_i269.WebhookSubscription>(e))
               .toList()
           as T;
     }
-    if (t == List<_i270.Announcement>) {
+    if (t == List<_i270.WebhookDelivery>) {
       return (data as List)
-              .map((e) => deserialize<_i270.Announcement>(e))
+              .map((e) => deserialize<_i270.WebhookDelivery>(e))
               .toList()
           as T;
     }
-    if (t == List<_i271.BotAuditEvent>) {
+    if (t == List<_i271.Announcement>) {
       return (data as List)
-              .map((e) => deserialize<_i271.BotAuditEvent>(e))
+              .map((e) => deserialize<_i271.Announcement>(e))
               .toList()
           as T;
     }
-    if (t == List<_i272.Bot>) {
-      return (data as List).map((e) => deserialize<_i272.Bot>(e)).toList() as T;
-    }
-    if (t == List<_i273.RoomSummary>) {
+    if (t == List<_i272.BotAuditEvent>) {
       return (data as List)
-              .map((e) => deserialize<_i273.RoomSummary>(e))
+              .map((e) => deserialize<_i272.BotAuditEvent>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i273.Bot>) {
+      return (data as List).map((e) => deserialize<_i273.Bot>(e)).toList() as T;
+    }
+    if (t == List<_i274.RoomSummary>) {
+      return (data as List)
+              .map((e) => deserialize<_i274.RoomSummary>(e))
               .toList()
           as T;
     }
     if (t == List<int>) {
       return (data as List).map((e) => deserialize<int>(e)).toList() as T;
     }
-    if (t == List<_i274.AvailableBot>) {
+    if (t == List<_i275.AvailableBot>) {
       return (data as List)
-              .map((e) => deserialize<_i274.AvailableBot>(e))
+              .map((e) => deserialize<_i275.AvailableBot>(e))
               .toList()
           as T;
     }
-    if (t == List<_i275.BotIntegrationView>) {
+    if (t == List<_i276.BotIntegrationView>) {
       return (data as List)
-              .map((e) => deserialize<_i275.BotIntegrationView>(e))
+              .map((e) => deserialize<_i276.BotIntegrationView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i276.ConnectTenantStatus>) {
+    if (t == List<_i277.ConnectTenantStatus>) {
       return (data as List)
-              .map((e) => deserialize<_i276.ConnectTenantStatus>(e))
+              .map((e) => deserialize<_i277.ConnectTenantStatus>(e))
               .toList()
           as T;
     }
-    if (t == List<_i277.ProductDeliveryHealth>) {
+    if (t == List<_i278.ProductDeliveryHealth>) {
       return (data as List)
-              .map((e) => deserialize<_i277.ProductDeliveryHealth>(e))
+              .map((e) => deserialize<_i278.ProductDeliveryHealth>(e))
               .toList()
           as T;
     }
-    if (t == List<_i278.TenantSupportMemberView>) {
+    if (t == List<_i279.TenantSupportMemberView>) {
       return (data as List)
-              .map((e) => deserialize<_i278.TenantSupportMemberView>(e))
+              .map((e) => deserialize<_i279.TenantSupportMemberView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i279.ProductAdminView>) {
+    if (t == List<_i280.ProductAdminView>) {
       return (data as List)
-              .map((e) => deserialize<_i279.ProductAdminView>(e))
+              .map((e) => deserialize<_i280.ProductAdminView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i280.ConnectKeyAuditEvent>) {
+    if (t == List<_i281.ConnectKeyAuditEvent>) {
       return (data as List)
-              .map((e) => deserialize<_i280.ConnectKeyAuditEvent>(e))
+              .map((e) => deserialize<_i281.ConnectKeyAuditEvent>(e))
               .toList()
           as T;
     }
-    if (t == List<_i281.TeamView>) {
-      return (data as List).map((e) => deserialize<_i281.TeamView>(e)).toList()
+    if (t == List<_i282.TeamView>) {
+      return (data as List).map((e) => deserialize<_i282.TeamView>(e)).toList()
           as T;
     }
-    if (t == List<_i282.TeamMemberView>) {
+    if (t == List<_i283.TeamMemberView>) {
       return (data as List)
-              .map((e) => deserialize<_i282.TeamMemberView>(e))
+              .map((e) => deserialize<_i283.TeamMemberView>(e))
               .toList()
           as T;
     }
@@ -2774,86 +2795,86 @@ class Protocol extends _i1.SerializationManager {
               : null)
           as T;
     }
-    if (t == List<_i283.CrmUserView>) {
+    if (t == List<_i284.CrmUserView>) {
       return (data as List)
-              .map((e) => deserialize<_i283.CrmUserView>(e))
+              .map((e) => deserialize<_i284.CrmUserView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i284.CrmPersonalGrantView>) {
+    if (t == List<_i285.CrmPersonalGrantView>) {
       return (data as List)
-              .map((e) => deserialize<_i284.CrmPersonalGrantView>(e))
+              .map((e) => deserialize<_i285.CrmPersonalGrantView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i285.CrmCompanyView>) {
+    if (t == List<_i286.CrmCompanyView>) {
       return (data as List)
-              .map((e) => deserialize<_i285.CrmCompanyView>(e))
+              .map((e) => deserialize<_i286.CrmCompanyView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i286.CrmContactView>) {
+    if (t == List<_i287.CrmContactView>) {
       return (data as List)
-              .map((e) => deserialize<_i286.CrmContactView>(e))
+              .map((e) => deserialize<_i287.CrmContactView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i287.CrmEntityKind>) {
+    if (t == List<_i288.CrmEntityKind>) {
       return (data as List)
-              .map((e) => deserialize<_i287.CrmEntityKind>(e))
+              .map((e) => deserialize<_i288.CrmEntityKind>(e))
               .toList()
           as T;
     }
-    if (t == _i1.getType<List<_i287.CrmEntityKind>?>()) {
+    if (t == _i1.getType<List<_i288.CrmEntityKind>?>()) {
       return (data != null
               ? (data as List)
-                    .map((e) => deserialize<_i287.CrmEntityKind>(e))
+                    .map((e) => deserialize<_i288.CrmEntityKind>(e))
                     .toList()
               : null)
           as T;
     }
-    if (t == List<_i288.CrmDealView>) {
+    if (t == List<_i289.CrmDealView>) {
       return (data as List)
-              .map((e) => deserialize<_i288.CrmDealView>(e))
+              .map((e) => deserialize<_i289.CrmDealView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i289.CrmActivityView>) {
+    if (t == List<_i290.CrmActivityView>) {
       return (data as List)
-              .map((e) => deserialize<_i289.CrmActivityView>(e))
+              .map((e) => deserialize<_i290.CrmActivityView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i290.DeliveryRecipientStatus>) {
+    if (t == List<_i291.DeliveryRecipientStatus>) {
       return (data as List)
-              .map((e) => deserialize<_i290.DeliveryRecipientStatus>(e))
+              .map((e) => deserialize<_i291.DeliveryRecipientStatus>(e))
               .toList()
           as T;
     }
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
-    if (t == List<_i291.DeviceSessionInfo>) {
+    if (t == List<_i292.DeviceSessionInfo>) {
       return (data as List)
-              .map((e) => deserialize<_i291.DeviceSessionInfo>(e))
+              .map((e) => deserialize<_i292.DeviceSessionInfo>(e))
               .toList()
           as T;
     }
-    if (t == List<_i292.IncomingWebhook>) {
+    if (t == List<_i293.IncomingWebhook>) {
       return (data as List)
-              .map((e) => deserialize<_i292.IncomingWebhook>(e))
+              .map((e) => deserialize<_i293.IncomingWebhook>(e))
               .toList()
           as T;
     }
-    if (t == List<_i293.ManagedRoomMember>) {
+    if (t == List<_i294.ManagedRoomMember>) {
       return (data as List)
-              .map((e) => deserialize<_i293.ManagedRoomMember>(e))
+              .map((e) => deserialize<_i294.ManagedRoomMember>(e))
               .toList()
           as T;
     }
-    if (t == List<_i294.FeedbackCardField>) {
+    if (t == List<_i295.FeedbackCardField>) {
       return (data as List)
-              .map((e) => deserialize<_i294.FeedbackCardField>(e))
+              .map((e) => deserialize<_i295.FeedbackCardField>(e))
               .toList()
           as T;
     }
@@ -2863,59 +2884,59 @@ class Protocol extends _i1.SerializationManager {
               : null)
           as T;
     }
-    if (t == List<_i295.BotCommand>) {
+    if (t == List<_i296.BotCommand>) {
       return (data as List)
-              .map((e) => deserialize<_i295.BotCommand>(e))
+              .map((e) => deserialize<_i296.BotCommand>(e))
               .toList()
           as T;
     }
-    if (t == List<_i296.RoomBotCommands>) {
+    if (t == List<_i297.RoomBotCommands>) {
       return (data as List)
-              .map((e) => deserialize<_i296.RoomBotCommands>(e))
+              .map((e) => deserialize<_i297.RoomBotCommands>(e))
               .toList()
           as T;
     }
-    if (t == List<_i297.MessengerMessage>) {
+    if (t == List<_i298.MessengerMessage>) {
       return (data as List)
-              .map((e) => deserialize<_i297.MessengerMessage>(e))
+              .map((e) => deserialize<_i298.MessengerMessage>(e))
               .toList()
           as T;
     }
-    if (t == List<_i298.CallIceCandidate>) {
+    if (t == List<_i299.CallIceCandidate>) {
       return (data as List)
-              .map((e) => deserialize<_i298.CallIceCandidate>(e))
+              .map((e) => deserialize<_i299.CallIceCandidate>(e))
               .toList()
           as T;
     }
-    if (t == _i1.getType<List<_i298.CallIceCandidate>?>()) {
+    if (t == _i1.getType<List<_i299.CallIceCandidate>?>()) {
       return (data != null
               ? (data as List)
-                    .map((e) => deserialize<_i298.CallIceCandidate>(e))
+                    .map((e) => deserialize<_i299.CallIceCandidate>(e))
                     .toList()
               : null)
           as T;
     }
-    if (t == List<_i299.CallHistoryEntry>) {
+    if (t == List<_i300.CallHistoryEntry>) {
       return (data as List)
-              .map((e) => deserialize<_i299.CallHistoryEntry>(e))
+              .map((e) => deserialize<_i300.CallHistoryEntry>(e))
               .toList()
           as T;
     }
-    if (t == List<_i300.MessengerEvent>) {
+    if (t == List<_i301.MessengerEvent>) {
       return (data as List)
-              .map((e) => deserialize<_i300.MessengerEvent>(e))
+              .map((e) => deserialize<_i301.MessengerEvent>(e))
               .toList()
           as T;
     }
-    if (t == List<_i301.LinkPreviewView>) {
+    if (t == List<_i302.LinkPreviewView>) {
       return (data as List)
-              .map((e) => deserialize<_i301.LinkPreviewView>(e))
+              .map((e) => deserialize<_i302.LinkPreviewView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i302.RoomParticipant>) {
+    if (t == List<_i303.RoomParticipant>) {
       return (data as List)
-              .map((e) => deserialize<_i302.RoomParticipant>(e))
+              .map((e) => deserialize<_i303.RoomParticipant>(e))
               .toList()
           as T;
     }
@@ -2925,67 +2946,67 @@ class Protocol extends _i1.SerializationManager {
               : null)
           as T;
     }
-    if (t == List<_i303.TicketView>) {
+    if (t == List<_i304.TicketView>) {
       return (data as List)
-              .map((e) => deserialize<_i303.TicketView>(e))
+              .map((e) => deserialize<_i304.TicketView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i304.AnnouncementView>) {
+    if (t == List<_i305.AnnouncementView>) {
       return (data as List)
-              .map((e) => deserialize<_i304.AnnouncementView>(e))
+              .map((e) => deserialize<_i305.AnnouncementView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i305.RoomTaskView>) {
+    if (t == List<_i306.RoomTaskView>) {
       return (data as List)
-              .map((e) => deserialize<_i305.RoomTaskView>(e))
+              .map((e) => deserialize<_i306.RoomTaskView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i306.PresenceInfo>) {
+    if (t == List<_i307.PresenceInfo>) {
       return (data as List)
-              .map((e) => deserialize<_i306.PresenceInfo>(e))
+              .map((e) => deserialize<_i307.PresenceInfo>(e))
               .toList()
           as T;
     }
-    if (t == List<_i307.ChatFolderView>) {
+    if (t == List<_i308.ChatFolderView>) {
       return (data as List)
-              .map((e) => deserialize<_i307.ChatFolderView>(e))
+              .map((e) => deserialize<_i308.ChatFolderView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i308.ContactRequestView>) {
+    if (t == List<_i309.ContactRequestView>) {
       return (data as List)
-              .map((e) => deserialize<_i308.ContactRequestView>(e))
+              .map((e) => deserialize<_i309.ContactRequestView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i309.ContactLabel>) {
+    if (t == List<_i310.ContactLabel>) {
       return (data as List)
-              .map((e) => deserialize<_i309.ContactLabel>(e))
+              .map((e) => deserialize<_i310.ContactLabel>(e))
               .toList()
           as T;
     }
-    if (t == List<_i310.ContactLabelAssignment>) {
+    if (t == List<_i311.ContactLabelAssignment>) {
       return (data as List)
-              .map((e) => deserialize<_i310.ContactLabelAssignment>(e))
+              .map((e) => deserialize<_i311.ContactLabelAssignment>(e))
               .toList()
           as T;
     }
-    if (t == List<_i311.ProductObjectRoom>) {
+    if (t == List<_i312.ProductObjectRoom>) {
       return (data as List)
-              .map((e) => deserialize<_i311.ProductObjectRoom>(e))
+              .map((e) => deserialize<_i312.ProductObjectRoom>(e))
               .toList()
           as T;
     }
-    if (t == List<_i312.Product>) {
-      return (data as List).map((e) => deserialize<_i312.Product>(e)).toList()
+    if (t == List<_i313.Product>) {
+      return (data as List).map((e) => deserialize<_i313.Product>(e)).toList()
           as T;
     }
-    if (t == List<_i313.ProfileTranslation>) {
+    if (t == List<_i314.ProfileTranslation>) {
       return (data as List)
-              .map((e) => deserialize<_i313.ProfileTranslation>(e))
+              .map((e) => deserialize<_i314.ProfileTranslation>(e))
               .toList()
           as T;
     }
@@ -2995,83 +3016,83 @@ class Protocol extends _i1.SerializationManager {
           )
           as T;
     }
-    if (t == List<_i314.ProductAnnouncementView>) {
+    if (t == List<_i315.ProductAnnouncementView>) {
       return (data as List)
-              .map((e) => deserialize<_i314.ProductAnnouncementView>(e))
+              .map((e) => deserialize<_i315.ProductAnnouncementView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i315.PulseFolder>) {
+    if (t == List<_i316.PulseFolder>) {
       return (data as List)
-              .map((e) => deserialize<_i315.PulseFolder>(e))
+              .map((e) => deserialize<_i316.PulseFolder>(e))
               .toList()
           as T;
     }
-    if (t == List<_i316.PulseMonitor>) {
+    if (t == List<_i317.PulseMonitor>) {
       return (data as List)
-              .map((e) => deserialize<_i316.PulseMonitor>(e))
+              .map((e) => deserialize<_i317.PulseMonitor>(e))
               .toList()
           as T;
     }
-    if (t == List<_i317.PulseAlertRule>) {
+    if (t == List<_i318.PulseAlertRule>) {
       return (data as List)
-              .map((e) => deserialize<_i317.PulseAlertRule>(e))
+              .map((e) => deserialize<_i318.PulseAlertRule>(e))
               .toList()
           as T;
     }
-    if (t == List<_i318.PulseIncident>) {
+    if (t == List<_i319.PulseIncident>) {
       return (data as List)
-              .map((e) => deserialize<_i318.PulseIncident>(e))
+              .map((e) => deserialize<_i319.PulseIncident>(e))
               .toList()
           as T;
     }
-    if (t == List<_i319.PulseAccessEntry>) {
+    if (t == List<_i320.PulseAccessEntry>) {
       return (data as List)
-              .map((e) => deserialize<_i319.PulseAccessEntry>(e))
+              .map((e) => deserialize<_i320.PulseAccessEntry>(e))
               .toList()
           as T;
     }
-    if (t == List<_i320.PulseMemberView>) {
+    if (t == List<_i321.PulseMemberView>) {
       return (data as List)
-              .map((e) => deserialize<_i320.PulseMemberView>(e))
+              .map((e) => deserialize<_i321.PulseMemberView>(e))
               .toList()
           as T;
     }
-    if (t == List<_i321.PulseAccessAuditEvent>) {
+    if (t == List<_i322.PulseAccessAuditEvent>) {
       return (data as List)
-              .map((e) => deserialize<_i321.PulseAccessAuditEvent>(e))
+              .map((e) => deserialize<_i322.PulseAccessAuditEvent>(e))
               .toList()
           as T;
     }
-    if (t == List<_i322.PulseTlsProbe>) {
+    if (t == List<_i323.PulseTlsProbe>) {
       return (data as List)
-              .map((e) => deserialize<_i322.PulseTlsProbe>(e))
+              .map((e) => deserialize<_i323.PulseTlsProbe>(e))
               .toList()
           as T;
     }
-    if (t == List<_i323.PulseValueThreshold>) {
+    if (t == List<_i324.PulseValueThreshold>) {
       return (data as List)
-              .map((e) => deserialize<_i323.PulseValueThreshold>(e))
+              .map((e) => deserialize<_i324.PulseValueThreshold>(e))
               .toList()
           as T;
     }
-    if (t == List<_i324.PulseProbeAllowlistEntry>) {
+    if (t == List<_i325.PulseProbeAllowlistEntry>) {
       return (data as List)
-              .map((e) => deserialize<_i324.PulseProbeAllowlistEntry>(e))
+              .map((e) => deserialize<_i325.PulseProbeAllowlistEntry>(e))
               .toList()
           as T;
     }
-    if (t == List<_i325.StickerPackView>) {
+    if (t == List<_i326.StickerPackView>) {
       return (data as List)
-              .map((e) => deserialize<_i325.StickerPackView>(e))
+              .map((e) => deserialize<_i326.StickerPackView>(e))
               .toList()
           as T;
     }
-    try {
-      return _i326.Protocol().deserialize<T>(data, t);
-    } on _i1.DeserializationTypeNotFoundException catch (_) {}
     try {
       return _i327.Protocol().deserialize<T>(data, t);
+    } on _i1.DeserializationTypeNotFoundException catch (_) {}
+    try {
+      return _i328.Protocol().deserialize<T>(data, t);
     } on _i1.DeserializationTypeNotFoundException catch (_) {}
     return super.deserialize<T>(data, t);
   }
@@ -3319,41 +3340,42 @@ class Protocol extends _i1.SerializationManager {
       _i230.RoomDeliveryBackstop => 'RoomDeliveryBackstop',
       _i231.RoomDetails => 'RoomDetails',
       _i232.RoomListPage => 'RoomListPage',
-      _i233.RoomMembership => 'RoomMembership',
-      _i234.RoomParticipant => 'RoomParticipant',
-      _i235.RoomSummary => 'RoomSummary',
-      _i236.RoomTaskStats => 'RoomTaskStats',
-      _i237.RoomTaskView => 'RoomTaskView',
-      _i238.Sticker => 'Sticker',
-      _i239.StickerPack => 'StickerPack',
-      _i240.StickerPackView => 'StickerPackView',
-      _i241.SupportEventAttestation => 'SupportEventAttestation',
-      _i242.SupportSenderIdentity => 'SupportSenderIdentity',
-      _i243.SupportTeam => 'SupportTeam',
-      _i244.SupportTeamExclusion => 'SupportTeamExclusion',
-      _i245.SupportTeamMember => 'SupportTeamMember',
-      _i246.SupportTeamMemberView => 'SupportTeamMemberView',
-      _i247.SupportTeamView => 'SupportTeamView',
-      _i248.TaskLink => 'TaskLink',
-      _i249.TaskManagerConfig => 'TaskManagerConfig',
-      _i250.Team => 'Team',
-      _i251.TeamMember => 'TeamMember',
-      _i252.TeamMemberView => 'TeamMemberView',
-      _i253.TeamView => 'TeamView',
-      _i254.Tenant => 'Tenant',
-      _i255.TenantSupportMember => 'TenantSupportMember',
-      _i256.TenantSupportMemberView => 'TenantSupportMemberView',
-      _i257.ThreadReadState => 'ThreadReadState',
-      _i258.Ticket => 'Ticket',
-      _i259.TicketEvent => 'TicketEvent',
-      _i260.TicketView => 'TicketView',
-      _i261.TrustRedeemResult => 'TrustRedeemResult',
-      _i262.TrustToken => 'TrustToken',
-      _i263.TrustTokenIssued => 'TrustTokenIssued',
-      _i264.TurnCredentials => 'TurnCredentials',
-      _i265.WebhookDelivery => 'WebhookDelivery',
-      _i266.WebhookEventMessage => 'WebhookEventMessage',
-      _i267.WebhookSubscription => 'WebhookSubscription',
+      _i233.RoomMemberLabel => 'RoomMemberLabel',
+      _i234.RoomMembership => 'RoomMembership',
+      _i235.RoomParticipant => 'RoomParticipant',
+      _i236.RoomSummary => 'RoomSummary',
+      _i237.RoomTaskStats => 'RoomTaskStats',
+      _i238.RoomTaskView => 'RoomTaskView',
+      _i239.Sticker => 'Sticker',
+      _i240.StickerPack => 'StickerPack',
+      _i241.StickerPackView => 'StickerPackView',
+      _i242.SupportEventAttestation => 'SupportEventAttestation',
+      _i243.SupportSenderIdentity => 'SupportSenderIdentity',
+      _i244.SupportTeam => 'SupportTeam',
+      _i245.SupportTeamExclusion => 'SupportTeamExclusion',
+      _i246.SupportTeamMember => 'SupportTeamMember',
+      _i247.SupportTeamMemberView => 'SupportTeamMemberView',
+      _i248.SupportTeamView => 'SupportTeamView',
+      _i249.TaskLink => 'TaskLink',
+      _i250.TaskManagerConfig => 'TaskManagerConfig',
+      _i251.Team => 'Team',
+      _i252.TeamMember => 'TeamMember',
+      _i253.TeamMemberView => 'TeamMemberView',
+      _i254.TeamView => 'TeamView',
+      _i255.Tenant => 'Tenant',
+      _i256.TenantSupportMember => 'TenantSupportMember',
+      _i257.TenantSupportMemberView => 'TenantSupportMemberView',
+      _i258.ThreadReadState => 'ThreadReadState',
+      _i259.Ticket => 'Ticket',
+      _i260.TicketEvent => 'TicketEvent',
+      _i261.TicketView => 'TicketView',
+      _i262.TrustRedeemResult => 'TrustRedeemResult',
+      _i263.TrustToken => 'TrustToken',
+      _i264.TrustTokenIssued => 'TrustTokenIssued',
+      _i265.TurnCredentials => 'TurnCredentials',
+      _i266.WebhookDelivery => 'WebhookDelivery',
+      _i267.WebhookEventMessage => 'WebhookEventMessage',
+      _i268.WebhookSubscription => 'WebhookSubscription',
       _ => null,
     };
   }
@@ -3830,82 +3852,84 @@ class Protocol extends _i1.SerializationManager {
         return 'RoomDetails';
       case _i232.RoomListPage():
         return 'RoomListPage';
-      case _i233.RoomMembership():
+      case _i233.RoomMemberLabel():
+        return 'RoomMemberLabel';
+      case _i234.RoomMembership():
         return 'RoomMembership';
-      case _i234.RoomParticipant():
+      case _i235.RoomParticipant():
         return 'RoomParticipant';
-      case _i235.RoomSummary():
+      case _i236.RoomSummary():
         return 'RoomSummary';
-      case _i236.RoomTaskStats():
+      case _i237.RoomTaskStats():
         return 'RoomTaskStats';
-      case _i237.RoomTaskView():
+      case _i238.RoomTaskView():
         return 'RoomTaskView';
-      case _i238.Sticker():
+      case _i239.Sticker():
         return 'Sticker';
-      case _i239.StickerPack():
+      case _i240.StickerPack():
         return 'StickerPack';
-      case _i240.StickerPackView():
+      case _i241.StickerPackView():
         return 'StickerPackView';
-      case _i241.SupportEventAttestation():
+      case _i242.SupportEventAttestation():
         return 'SupportEventAttestation';
-      case _i242.SupportSenderIdentity():
+      case _i243.SupportSenderIdentity():
         return 'SupportSenderIdentity';
-      case _i243.SupportTeam():
+      case _i244.SupportTeam():
         return 'SupportTeam';
-      case _i244.SupportTeamExclusion():
+      case _i245.SupportTeamExclusion():
         return 'SupportTeamExclusion';
-      case _i245.SupportTeamMember():
+      case _i246.SupportTeamMember():
         return 'SupportTeamMember';
-      case _i246.SupportTeamMemberView():
+      case _i247.SupportTeamMemberView():
         return 'SupportTeamMemberView';
-      case _i247.SupportTeamView():
+      case _i248.SupportTeamView():
         return 'SupportTeamView';
-      case _i248.TaskLink():
+      case _i249.TaskLink():
         return 'TaskLink';
-      case _i249.TaskManagerConfig():
+      case _i250.TaskManagerConfig():
         return 'TaskManagerConfig';
-      case _i250.Team():
+      case _i251.Team():
         return 'Team';
-      case _i251.TeamMember():
+      case _i252.TeamMember():
         return 'TeamMember';
-      case _i252.TeamMemberView():
+      case _i253.TeamMemberView():
         return 'TeamMemberView';
-      case _i253.TeamView():
+      case _i254.TeamView():
         return 'TeamView';
-      case _i254.Tenant():
+      case _i255.Tenant():
         return 'Tenant';
-      case _i255.TenantSupportMember():
+      case _i256.TenantSupportMember():
         return 'TenantSupportMember';
-      case _i256.TenantSupportMemberView():
+      case _i257.TenantSupportMemberView():
         return 'TenantSupportMemberView';
-      case _i257.ThreadReadState():
+      case _i258.ThreadReadState():
         return 'ThreadReadState';
-      case _i258.Ticket():
+      case _i259.Ticket():
         return 'Ticket';
-      case _i259.TicketEvent():
+      case _i260.TicketEvent():
         return 'TicketEvent';
-      case _i260.TicketView():
+      case _i261.TicketView():
         return 'TicketView';
-      case _i261.TrustRedeemResult():
+      case _i262.TrustRedeemResult():
         return 'TrustRedeemResult';
-      case _i262.TrustToken():
+      case _i263.TrustToken():
         return 'TrustToken';
-      case _i263.TrustTokenIssued():
+      case _i264.TrustTokenIssued():
         return 'TrustTokenIssued';
-      case _i264.TurnCredentials():
+      case _i265.TurnCredentials():
         return 'TurnCredentials';
-      case _i265.WebhookDelivery():
+      case _i266.WebhookDelivery():
         return 'WebhookDelivery';
-      case _i266.WebhookEventMessage():
+      case _i267.WebhookEventMessage():
         return 'WebhookEventMessage';
-      case _i267.WebhookSubscription():
+      case _i268.WebhookSubscription():
         return 'WebhookSubscription';
     }
-    className = _i326.Protocol().getClassNameForObject(data);
+    className = _i327.Protocol().getClassNameForObject(data);
     if (className != null) {
       return 'serverpod_auth_idp.$className';
     }
-    className = _i327.Protocol().getClassNameForObject(data);
+    className = _i328.Protocol().getClassNameForObject(data);
     if (className != null) {
       return 'serverpod_auth_core.$className';
     }
@@ -4621,118 +4645,121 @@ class Protocol extends _i1.SerializationManager {
     if (dataClassName == 'RoomListPage') {
       return deserialize<_i232.RoomListPage>(data['data']);
     }
+    if (dataClassName == 'RoomMemberLabel') {
+      return deserialize<_i233.RoomMemberLabel>(data['data']);
+    }
     if (dataClassName == 'RoomMembership') {
-      return deserialize<_i233.RoomMembership>(data['data']);
+      return deserialize<_i234.RoomMembership>(data['data']);
     }
     if (dataClassName == 'RoomParticipant') {
-      return deserialize<_i234.RoomParticipant>(data['data']);
+      return deserialize<_i235.RoomParticipant>(data['data']);
     }
     if (dataClassName == 'RoomSummary') {
-      return deserialize<_i235.RoomSummary>(data['data']);
+      return deserialize<_i236.RoomSummary>(data['data']);
     }
     if (dataClassName == 'RoomTaskStats') {
-      return deserialize<_i236.RoomTaskStats>(data['data']);
+      return deserialize<_i237.RoomTaskStats>(data['data']);
     }
     if (dataClassName == 'RoomTaskView') {
-      return deserialize<_i237.RoomTaskView>(data['data']);
+      return deserialize<_i238.RoomTaskView>(data['data']);
     }
     if (dataClassName == 'Sticker') {
-      return deserialize<_i238.Sticker>(data['data']);
+      return deserialize<_i239.Sticker>(data['data']);
     }
     if (dataClassName == 'StickerPack') {
-      return deserialize<_i239.StickerPack>(data['data']);
+      return deserialize<_i240.StickerPack>(data['data']);
     }
     if (dataClassName == 'StickerPackView') {
-      return deserialize<_i240.StickerPackView>(data['data']);
+      return deserialize<_i241.StickerPackView>(data['data']);
     }
     if (dataClassName == 'SupportEventAttestation') {
-      return deserialize<_i241.SupportEventAttestation>(data['data']);
+      return deserialize<_i242.SupportEventAttestation>(data['data']);
     }
     if (dataClassName == 'SupportSenderIdentity') {
-      return deserialize<_i242.SupportSenderIdentity>(data['data']);
+      return deserialize<_i243.SupportSenderIdentity>(data['data']);
     }
     if (dataClassName == 'SupportTeam') {
-      return deserialize<_i243.SupportTeam>(data['data']);
+      return deserialize<_i244.SupportTeam>(data['data']);
     }
     if (dataClassName == 'SupportTeamExclusion') {
-      return deserialize<_i244.SupportTeamExclusion>(data['data']);
+      return deserialize<_i245.SupportTeamExclusion>(data['data']);
     }
     if (dataClassName == 'SupportTeamMember') {
-      return deserialize<_i245.SupportTeamMember>(data['data']);
+      return deserialize<_i246.SupportTeamMember>(data['data']);
     }
     if (dataClassName == 'SupportTeamMemberView') {
-      return deserialize<_i246.SupportTeamMemberView>(data['data']);
+      return deserialize<_i247.SupportTeamMemberView>(data['data']);
     }
     if (dataClassName == 'SupportTeamView') {
-      return deserialize<_i247.SupportTeamView>(data['data']);
+      return deserialize<_i248.SupportTeamView>(data['data']);
     }
     if (dataClassName == 'TaskLink') {
-      return deserialize<_i248.TaskLink>(data['data']);
+      return deserialize<_i249.TaskLink>(data['data']);
     }
     if (dataClassName == 'TaskManagerConfig') {
-      return deserialize<_i249.TaskManagerConfig>(data['data']);
+      return deserialize<_i250.TaskManagerConfig>(data['data']);
     }
     if (dataClassName == 'Team') {
-      return deserialize<_i250.Team>(data['data']);
+      return deserialize<_i251.Team>(data['data']);
     }
     if (dataClassName == 'TeamMember') {
-      return deserialize<_i251.TeamMember>(data['data']);
+      return deserialize<_i252.TeamMember>(data['data']);
     }
     if (dataClassName == 'TeamMemberView') {
-      return deserialize<_i252.TeamMemberView>(data['data']);
+      return deserialize<_i253.TeamMemberView>(data['data']);
     }
     if (dataClassName == 'TeamView') {
-      return deserialize<_i253.TeamView>(data['data']);
+      return deserialize<_i254.TeamView>(data['data']);
     }
     if (dataClassName == 'Tenant') {
-      return deserialize<_i254.Tenant>(data['data']);
+      return deserialize<_i255.Tenant>(data['data']);
     }
     if (dataClassName == 'TenantSupportMember') {
-      return deserialize<_i255.TenantSupportMember>(data['data']);
+      return deserialize<_i256.TenantSupportMember>(data['data']);
     }
     if (dataClassName == 'TenantSupportMemberView') {
-      return deserialize<_i256.TenantSupportMemberView>(data['data']);
+      return deserialize<_i257.TenantSupportMemberView>(data['data']);
     }
     if (dataClassName == 'ThreadReadState') {
-      return deserialize<_i257.ThreadReadState>(data['data']);
+      return deserialize<_i258.ThreadReadState>(data['data']);
     }
     if (dataClassName == 'Ticket') {
-      return deserialize<_i258.Ticket>(data['data']);
+      return deserialize<_i259.Ticket>(data['data']);
     }
     if (dataClassName == 'TicketEvent') {
-      return deserialize<_i259.TicketEvent>(data['data']);
+      return deserialize<_i260.TicketEvent>(data['data']);
     }
     if (dataClassName == 'TicketView') {
-      return deserialize<_i260.TicketView>(data['data']);
+      return deserialize<_i261.TicketView>(data['data']);
     }
     if (dataClassName == 'TrustRedeemResult') {
-      return deserialize<_i261.TrustRedeemResult>(data['data']);
+      return deserialize<_i262.TrustRedeemResult>(data['data']);
     }
     if (dataClassName == 'TrustToken') {
-      return deserialize<_i262.TrustToken>(data['data']);
+      return deserialize<_i263.TrustToken>(data['data']);
     }
     if (dataClassName == 'TrustTokenIssued') {
-      return deserialize<_i263.TrustTokenIssued>(data['data']);
+      return deserialize<_i264.TrustTokenIssued>(data['data']);
     }
     if (dataClassName == 'TurnCredentials') {
-      return deserialize<_i264.TurnCredentials>(data['data']);
+      return deserialize<_i265.TurnCredentials>(data['data']);
     }
     if (dataClassName == 'WebhookDelivery') {
-      return deserialize<_i265.WebhookDelivery>(data['data']);
+      return deserialize<_i266.WebhookDelivery>(data['data']);
     }
     if (dataClassName == 'WebhookEventMessage') {
-      return deserialize<_i266.WebhookEventMessage>(data['data']);
+      return deserialize<_i267.WebhookEventMessage>(data['data']);
     }
     if (dataClassName == 'WebhookSubscription') {
-      return deserialize<_i267.WebhookSubscription>(data['data']);
+      return deserialize<_i268.WebhookSubscription>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       data['className'] = dataClassName.substring(19);
-      return _i326.Protocol().deserializeByClassName(data);
+      return _i327.Protocol().deserializeByClassName(data);
     }
     if (dataClassName.startsWith('serverpod_auth_core.')) {
       data['className'] = dataClassName.substring(20);
-      return _i327.Protocol().deserializeByClassName(data);
+      return _i328.Protocol().deserializeByClassName(data);
     }
     return super.deserializeByClassName(data);
   }
@@ -4747,10 +4774,10 @@ class Protocol extends _i1.SerializationManager {
       return null;
     }
     try {
-      return _i326.Protocol().mapRecordToJson(record);
+      return _i327.Protocol().mapRecordToJson(record);
     } catch (_) {}
     try {
-      return _i327.Protocol().mapRecordToJson(record);
+      return _i328.Protocol().mapRecordToJson(record);
     } catch (_) {}
     throw Exception('Unsupported record type ${record.runtimeType}');
   }
