@@ -9,6 +9,7 @@ import 'package:nsg_messenger/src/messages/messages_rpc.dart';
 import 'package:nsg_messenger/src/rooms/room_summary_tile.dart'
     show registerTimeagoLocales;
 import 'package:nsg_messenger/src/screens/chat_screen.dart';
+import 'package:nsg_messenger/src/widgets/nsg_avatar_image.dart';
 
 import '../test_helpers.dart';
 
@@ -36,12 +37,14 @@ void main() {
     required String mxid,
     required String name,
     ParticipantKind? kind,
+    String? label,
   }) => RoomParticipant(
     messengerUserId: id,
     matrixUserId: mxid,
     displayName: name,
     role: RoomMemberRole.member,
     participantKind: kind,
+    memberLabel: label,
   );
 
   /// Комната по умолчанию — support с ботом и оператором (кейс из #39).
@@ -49,6 +52,7 @@ void main() {
     RoomType roomType = RoomType.support,
     List<RoomParticipant>? participants,
     int? totalParticipants,
+    List<RoomMemberLabel>? memberLabels,
   }) {
     final list =
         participants ??
@@ -72,6 +76,7 @@ void main() {
       roomType: roomType,
       participants: list,
       totalParticipants: totalParticipants ?? list.length,
+      memberLabels: memberLabels,
       viewerRole: RoomMemberRole.member,
       canEscalateSupport: false,
     );
@@ -152,6 +157,220 @@ void main() {
     await tester.pumpAndSettle();
     return eventCtrl;
   }
+
+  // ───────────────────────── #5663 ─────────────────────────
+
+  group('#5663 — подпись участника комнаты', () {
+    const coachMxid = '@coach:t';
+    const parentMxid = '@parent:t';
+
+    List<MessengerMessage> teamFeed() => [
+      msg(
+        eventId: 'e2',
+        senderMxid: parentMxid,
+        senderId: 5,
+        body: 'Мы будем к 10',
+        tsOffset: 2,
+      ),
+      msg(
+        eventId: 'e1',
+        senderMxid: coachMxid,
+        senderId: 4,
+        body: 'Сбор в 9:30',
+        tsOffset: 1,
+      ),
+    ];
+
+    testWidgets('подпись видна под именем отправителя', (tester) async {
+      await pumpChat(
+        tester,
+        roomDetails: details(
+          roomType: RoomType.productRoom,
+          participants: [
+            participant(id: 42, mxid: selfMxid, name: 'Self'),
+            participant(
+              id: 4,
+              mxid: coachMxid,
+              name: 'Петров П.',
+              label: 'Тренер «Зенит-2014»',
+            ),
+            participant(id: 5, mxid: parentMxid, name: 'Сидорова А.'),
+          ],
+        ),
+        feed: teamFeed(),
+      );
+
+      expect(find.text('Петров П.'), findsOneWidget);
+      expect(find.text('Тренер «Зенит-2014»'), findsOneWidget);
+      // У родителя подписи нет — его строка как раньше, без второй строки.
+      expect(find.text('Сидорова А.'), findsOneWidget);
+      expect(find.byKey(const Key('senderMemberLabel')), findsOneWidget);
+    });
+
+    testWidgets('автор вне превью состава подписан по memberLabels', (
+      tester,
+    ) async {
+      await pumpChat(
+        tester,
+        roomDetails: details(
+          roomType: RoomType.productRoom,
+          participants: [
+            participant(id: 42, mxid: selfMxid, name: 'Self'),
+            participant(id: 4, mxid: coachMxid, name: 'Петров П.'),
+          ],
+          totalParticipants: 45,
+          memberLabels: [
+            RoomMemberLabel(
+              messengerUserId: 4,
+              matrixUserId: coachMxid,
+              label: 'Тренер «Зенит-2014»',
+            ),
+            RoomMemberLabel(
+              messengerUserId: 5,
+              matrixUserId: parentMxid,
+              label: 'Родитель игрока Сидоров С.',
+            ),
+          ],
+        ),
+        feed: [
+          MessengerMessage(
+            matrixEventId: 'e2',
+            roomId: 7,
+            matrixRoomId: '!r:t',
+            senderMessengerUserId: 5,
+            senderMatrixUserId: parentMxid,
+            senderDisplayName: 'Сидорова А.',
+            msgType: 'm.text',
+            body: 'Мы будем к 10',
+            serverTimestamp: DateTime.utc(2026, 1, 1, 0, 2),
+          ),
+          ...teamFeed().skip(1),
+        ],
+      );
+
+      expect(find.text('Сидорова А.'), findsOneWidget);
+      expect(find.text('Родитель игрока Сидоров С.'), findsOneWidget);
+      expect(find.text('Тренер «Зенит-2014»'), findsOneWidget);
+    });
+
+    testWidgets(
+      'тап по аватару автора вне превью — имя из ленты, не localpart',
+      (tester) async {
+        await pumpChat(
+          tester,
+          roomDetails: details(
+            // Аватары в ленте — у групп.
+            roomType: RoomType.group,
+            participants: [
+              participant(id: 42, mxid: selfMxid, name: 'Self'),
+              participant(id: 4, mxid: coachMxid, name: 'Петров П.'),
+            ],
+            totalParticipants: 45,
+            memberLabels: [
+              RoomMemberLabel(
+                messengerUserId: 5,
+                matrixUserId: parentMxid,
+                label: 'Родитель игрока Сидоров С.',
+              ),
+            ],
+          ),
+          feed: [
+            MessengerMessage(
+              matrixEventId: 'e2',
+              roomId: 7,
+              matrixRoomId: '!r:t',
+              senderMessengerUserId: 5,
+              senderMatrixUserId: parentMxid,
+              senderDisplayName: 'Сидорова А.',
+              msgType: 'm.text',
+              body: 'Мы будем к 10',
+              serverTimestamp: DateTime.utc(2026, 1, 1, 0, 2),
+            ),
+            ...teamFeed().skip(1),
+          ],
+        );
+
+        final avatar = find.byWidgetPredicate(
+          (w) => w is NsgAvatarImage && w.fallbackName == 'Сидорова А.',
+        );
+        expect(avatar, findsOneWidget);
+        await tester.tap(avatar);
+        await tester.pumpAndSettle();
+        // Имя в шапке пузыря + в листе действий; localpart «parent» — нет.
+        expect(find.text('Сидорова А.'), findsNWidgets(2));
+        expect(find.text('parent'), findsNothing);
+      },
+    );
+
+    testWidgets('без подписей — как раньше (нет второй строки)', (
+      tester,
+    ) async {
+      await pumpChat(tester, roomDetails: details());
+
+      expect(find.text('Мария'), findsOneWidget);
+      expect(find.byKey(const Key('senderMemberLabel')), findsNothing);
+    });
+
+    testWidgets('комната на двоих с подписью — имя и подпись видны', (
+      tester,
+    ) async {
+      await pumpChat(
+        tester,
+        roomDetails: details(
+          roomType: RoomType.productRoom,
+          participants: [
+            participant(id: 42, mxid: selfMxid, name: 'Self'),
+            participant(
+              id: 3,
+              mxid: operatorMxid,
+              name: 'Мария',
+              label: 'Организатор «СЭЖ»',
+            ),
+          ],
+        ),
+        feed: [
+          msg(
+            eventId: 'e1',
+            senderMxid: operatorMxid,
+            senderId: 3,
+            body: 'Добрый день',
+            tsOffset: 1,
+          ),
+        ],
+      );
+
+      expect(find.text('Мария'), findsOneWidget);
+      expect(find.text('Организатор «СЭЖ»'), findsOneWidget);
+    });
+
+    testWidgets(
+      'комната на двоих без подписи — подписи имени нет, как раньше',
+      (tester) async {
+        await pumpChat(
+          tester,
+          roomDetails: details(
+            roomType: RoomType.productRoom,
+            participants: [
+              participant(id: 42, mxid: selfMxid, name: 'Self'),
+              participant(id: 3, mxid: operatorMxid, name: 'Мария'),
+            ],
+          ),
+          feed: [
+            msg(
+              eventId: 'e1',
+              senderMxid: operatorMxid,
+              senderId: 3,
+              body: 'Добрый день',
+              tsOffset: 1,
+            ),
+          ],
+        );
+
+        expect(find.text('Добрый день'), findsOneWidget);
+        expect(find.text('Мария'), findsNothing);
+      },
+    );
+  });
 
   // ───────────────────────── issue #39 ─────────────────────────
 

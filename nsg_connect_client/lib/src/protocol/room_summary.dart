@@ -50,6 +50,9 @@ abstract class RoomSummary implements _i1.SerializableModel {
     this.supportOperatorRequestReason,
     this.supportBotAttended,
     this.supportRequesterRole,
+    this.supportRequesterNick,
+    this.supportRequesterPhone,
+    this.supportRequesterEmail,
   });
 
   factory RoomSummary({
@@ -81,6 +84,9 @@ abstract class RoomSummary implements _i1.SerializableModel {
     String? supportOperatorRequestReason,
     bool? supportBotAttended,
     String? supportRequesterRole,
+    String? supportRequesterNick,
+    String? supportRequesterPhone,
+    String? supportRequesterEmail,
   }) = _RoomSummaryImpl;
 
   factory RoomSummary.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -152,6 +158,12 @@ abstract class RoomSummary implements _i1.SerializableModel {
             ),
       supportRequesterRole:
           jsonSerialization['supportRequesterRole'] as String?,
+      supportRequesterNick:
+          jsonSerialization['supportRequesterNick'] as String?,
+      supportRequesterPhone:
+          jsonSerialization['supportRequesterPhone'] as String?,
+      supportRequesterEmail:
+          jsonSerialization['supportRequesterEmail'] as String?,
     );
   }
 
@@ -293,6 +305,14 @@ abstract class RoomSummary implements _i1.SerializableModel {
   /// или свободная подпись) — из claim-а `role` при входе через продукт.
   String? supportRequesterRole;
 
+  /// Контакты заявителя (claims `nick`/`phone`/`email` при входе в продукт):
+  /// поиск и подсказка в инбоксе оператора. Только support-комнаты.
+  String? supportRequesterNick;
+
+  String? supportRequesterPhone;
+
+  String? supportRequesterEmail;
+
   /// Returns a shallow copy of this [RoomSummary]
   /// with some or all fields replaced by the given arguments.
   @_i1.useResult
@@ -325,6 +345,9 @@ abstract class RoomSummary implements _i1.SerializableModel {
     String? supportOperatorRequestReason,
     bool? supportBotAttended,
     String? supportRequesterRole,
+    String? supportRequesterNick,
+    String? supportRequesterPhone,
+    String? supportRequesterEmail,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -368,6 +391,12 @@ abstract class RoomSummary implements _i1.SerializableModel {
       if (supportBotAttended != null) 'supportBotAttended': supportBotAttended,
       if (supportRequesterRole != null)
         'supportRequesterRole': supportRequesterRole,
+      if (supportRequesterNick != null)
+        'supportRequesterNick': supportRequesterNick,
+      if (supportRequesterPhone != null)
+        'supportRequesterPhone': supportRequesterPhone,
+      if (supportRequesterEmail != null)
+        'supportRequesterEmail': supportRequesterEmail,
     };
   }
 
@@ -409,6 +438,9 @@ class _RoomSummaryImpl extends RoomSummary {
     String? supportOperatorRequestReason,
     bool? supportBotAttended,
     String? supportRequesterRole,
+    String? supportRequesterNick,
+    String? supportRequesterPhone,
+    String? supportRequesterEmail,
   }) : super._(
          id: id,
          name: name,
@@ -438,6 +470,9 @@ class _RoomSummaryImpl extends RoomSummary {
          supportOperatorRequestReason: supportOperatorRequestReason,
          supportBotAttended: supportBotAttended,
          supportRequesterRole: supportRequesterRole,
+         supportRequesterNick: supportRequesterNick,
+         supportRequesterPhone: supportRequesterPhone,
+         supportRequesterEmail: supportRequesterEmail,
        );
 
   /// Returns a shallow copy of this [RoomSummary]
@@ -473,6 +508,9 @@ class _RoomSummaryImpl extends RoomSummary {
     Object? supportOperatorRequestReason = _Undefined,
     Object? supportBotAttended = _Undefined,
     Object? supportRequesterRole = _Undefined,
+    Object? supportRequesterNick = _Undefined,
+    Object? supportRequesterPhone = _Undefined,
+    Object? supportRequesterEmail = _Undefined,
   }) {
     return RoomSummary(
       id: id ?? this.id,
@@ -537,6 +575,15 @@ class _RoomSummaryImpl extends RoomSummary {
       supportRequesterRole: supportRequesterRole is String?
           ? supportRequesterRole
           : this.supportRequesterRole,
+      supportRequesterNick: supportRequesterNick is String?
+          ? supportRequesterNick
+          : this.supportRequesterNick,
+      supportRequesterPhone: supportRequesterPhone is String?
+          ? supportRequesterPhone
+          : this.supportRequesterPhone,
+      supportRequesterEmail: supportRequesterEmail is String?
+          ? supportRequesterEmail
+          : this.supportRequesterEmail,
     );
   }
 }

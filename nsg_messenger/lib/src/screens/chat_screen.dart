@@ -64,6 +64,7 @@ import 'nsg_route_observer.dart';
 import 'tasks_header_button.dart';
 import 'tasks_screen.dart';
 import 'thread_screen.dart';
+import '../rooms/member_labels.dart';
 import '../rooms/participant_action_sheet.dart' show formatWriteBanUntil;
 import '../presence/last_seen_format.dart';
 import '../session/auth_retry.dart' show withAuthRetry;
@@ -492,6 +493,19 @@ class _ChatScreenState extends State<ChatScreen>
   /// TTL на сервере 5 мин); изменения приходят СОБЫТИЯМИ presenceUpdated.
   Timer? _presencePollTimer;
   StreamSubscription<MessengerEvent>? _presenceEventsSub;
+
+  /// **#5663**: подписка на смену подписи участника этой комнаты
+  /// (`roomStateChanged{field='memberLabel'}`) — перечитываем состав, чтобы
+  /// новая подпись появилась в открытом чате без перезахода.
+  StreamSubscription<MessengerEvent>? _memberLabelEventsSub;
+
+  /// **#5663**: первичная разметка комнаты из N человек — N событий подписи
+  /// подряд. Схлопываем их в одно перечитывание состава.
+  late final _memberLabelRefetch = CoalescedTrigger(() {
+    if (!mounted) return;
+    MessengerRuntime.instance.rooms.invalidate(roomId: widget.roomId);
+    unawaited(_fetchRoomDetails());
+  });
   int? _peerUserId;
   Map<int, RoomParticipant>? _participantsByMessengerId;
   Map<String, RoomParticipant>? _participantsByMatrixId;
@@ -689,6 +703,13 @@ class _ChatScreenState extends State<ChatScreen>
     // индексами участников (issue #39: имена/бот-признак в подписи).
     final overrideDetails = widget.roomDetailsOverride;
     if (overrideDetails != null) _applyRoomDetails(overrideDetails);
+    // **#5663**: смена подписи участника — только боевой путь (в test-mode
+    // runtime может быть не поднят, как и в `_fetchRoomDetails`).
+    if (widget.controllerOverride == null) {
+      _memberLabelEventsSub = MessengerRuntime.instance.eventBus.events.listen(
+        _onMemberLabelEvent,
+      );
+    }
     // **TASK77 итер.1**: команды ботов комнаты для «/»-подсказки. Тест
     // задаёт их напрямую (боевой fetch в test-mode skip-ается).
     final overrideCommands = widget.botCommandsOverride;
@@ -971,6 +992,21 @@ class _ChatScreenState extends State<ChatScreen>
     }
   }
 
+  /// **#5663**: продукт сменил подпись участника этой комнаты. Кэш деталей
+  /// сбрасываем сами (не полагаемся на порядок подписчиков шины) и
+  /// перечитываем состав — подпись обновится в ленте и в шапках пузырей.
+  /// Пачка событий (разметка всей комнаты) даёт ОДИН запрос после затишья
+  /// 400 мс ([CoalescedTrigger]).
+  void _onMemberLabelEvent(MessengerEvent event) {
+    if (event.eventType != MessengerEventType.roomStateChanged ||
+        event.roomStateField != 'memberLabel' ||
+        event.roomId != widget.roomId ||
+        !mounted) {
+      return;
+    }
+    _memberLabelRefetch.hit();
+  }
+
   /// **TASK77 итер.1**: подгрузка объявленных ботами slash-команд для
   /// «/»-подсказки в композере. Один RPC при открытии чата (сервер отдаёт
   /// сразу всех ботов комнаты, см. `listRoomBotCommands`).
@@ -1008,9 +1044,7 @@ class _ChatScreenState extends State<ChatScreen>
     _participantsByMessengerId = {
       for (final p in details.participants) p.messengerUserId: p,
     };
-    _participantsByMatrixId = {
-      for (final p in details.participants) p.matrixUserId: p,
-    };
+    _participantsByMatrixId = withMemberLabels(details);
     // Собеседника выводим из состава комнаты, а не из ответа presence:
     // иначе, когда `subscribePresence` не дошёл (офлайн, ошибка), мы вообще
     // не знаем, чьи сообщения считать активностью собеседника (issue #73).
@@ -1096,6 +1130,8 @@ class _ChatScreenState extends State<ChatScreen>
     PaneLoadQueue.cancel(_paneLoadKey);
     _presencePollTimer?.cancel();
     unawaited(_presenceEventsSub?.cancel());
+    unawaited(_memberLabelEventsSub?.cancel());
+    _memberLabelRefetch.cancel();
     _markReadTimer?.cancel();
     unawaited(_mentionInserts.close());
     _editTarget.dispose();
@@ -2016,8 +2052,24 @@ class _ChatScreenState extends State<ChatScreen>
     final p = _participantsByMatrixId?[senderMatrixUserId];
     if (p == null) return;
     final l = NsgL10n.of(context);
+    // **#5663**: у автора вне превью состава запись синтетическая (только
+    // подпись, без имени) — имя берём из его сообщений в ленте, как в
+    // шапке пузыря, а не localpart matrix id.
+    String? feedName() {
+      final state = _controller.state;
+      if (state is! MessagesReady) return null;
+      for (final m in state.messages) {
+        if (m.senderMatrixUserId == senderMatrixUserId &&
+            (m.senderDisplayName?.trim().isNotEmpty ?? false)) {
+          return m.senderDisplayName;
+        }
+      }
+      return null;
+    }
+
     final name =
         p.displayName ??
+        feedName() ??
         _matrixLocalpartOf(senderMatrixUserId) ??
         senderMatrixUserId;
     // **TASK77 итер.3**: у бота профиля контакта нет — метки и заметки про
@@ -2823,7 +2875,11 @@ class _ChatScreenState extends State<ChatScreen>
       case RoomType.system:
       case RoomType.productRoom:
       case RoomType.customerRoom:
-        return details.totalParticipants > 2 || _hasNonHumanParticipant;
+        // **#5663**: подпись участника («Тренер „Зенит-2014“») есть —
+        // показываем её и в комнате на двоих (обращение организатору).
+        return details.totalParticipants > 2 ||
+            _hasNonHumanParticipant ||
+            hasMemberLabels(details);
     }
   }
 

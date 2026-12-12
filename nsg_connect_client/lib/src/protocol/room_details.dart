@@ -13,8 +13,9 @@
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
 import 'enums/room_type.dart' as _i2;
 import 'room_participant.dart' as _i3;
-import 'enums/room_member_role.dart' as _i4;
-import 'package:nsg_connect_client/src/protocol/protocol.dart' as _i5;
+import 'room_member_label.dart' as _i4;
+import 'enums/room_member_role.dart' as _i5;
+import 'package:nsg_connect_client/src/protocol/protocol.dart' as _i6;
 
 /// Полный DTO одной комнаты. Возвращается из `getRoom`,
 /// `createDirect`, `createGroup`, `getOrCreateProductRoom`,
@@ -38,6 +39,7 @@ abstract class RoomDetails implements _i1.SerializableModel {
     required this.roomType,
     required this.participants,
     required this.totalParticipants,
+    this.memberLabels,
     bool? participantsHidden,
     required this.viewerRole,
     this.supportEscalationTier,
@@ -61,8 +63,9 @@ abstract class RoomDetails implements _i1.SerializableModel {
     required _i2.RoomType roomType,
     required List<_i3.RoomParticipant> participants,
     required int totalParticipants,
+    List<_i4.RoomMemberLabel>? memberLabels,
     bool? participantsHidden,
-    required _i4.RoomMemberRole viewerRole,
+    required _i5.RoomMemberRole viewerRole,
     int? supportEscalationTier,
     required bool canEscalateSupport,
     int? autoCleanupTtlSeconds,
@@ -89,16 +92,21 @@ abstract class RoomDetails implements _i1.SerializableModel {
       roomType: _i2.RoomType.fromJson(
         (jsonSerialization['roomType'] as String),
       ),
-      participants: _i5.Protocol().deserialize<List<_i3.RoomParticipant>>(
+      participants: _i6.Protocol().deserialize<List<_i3.RoomParticipant>>(
         jsonSerialization['participants'],
       ),
       totalParticipants: jsonSerialization['totalParticipants'] as int,
+      memberLabels: jsonSerialization['memberLabels'] == null
+          ? null
+          : _i6.Protocol().deserialize<List<_i4.RoomMemberLabel>>(
+              jsonSerialization['memberLabels'],
+            ),
       participantsHidden: jsonSerialization['participantsHidden'] == null
           ? null
           : _i1.BoolJsonExtension.fromJson(
               jsonSerialization['participantsHidden'],
             ),
-      viewerRole: _i4.RoomMemberRole.fromJson(
+      viewerRole: _i5.RoomMemberRole.fromJson(
         (jsonSerialization['viewerRole'] as String),
       ),
       supportEscalationTier: jsonSerialization['supportEscalationTier'] as int?,
@@ -143,6 +151,11 @@ abstract class RoomDetails implements _i1.SerializableModel {
   /// 30). UI использует для счётчика "и ещё N участников".
   int totalParticipants;
 
+  /// **#5663**: подписи ВСЕХ участников комнаты, у которых она есть (а не
+  /// только первых 30 из [participants]) — чтобы лента подписала автора,
+  /// не попавшего в превью состава. null — подписей нет / старый сервер.
+  List<_i4.RoomMemberLabel>? memberLabels;
+
   /// Роль ТЕКУЩЕГО viewer-а в комнате.
   /// **issue #62**: состав скрыт админом группы. Клиенту нужен ОТДЕЛЬНЫЙ
   /// признак, а не пустой [participants]: пустой список неотличим от «ещё
@@ -151,7 +164,7 @@ abstract class RoomDetails implements _i1.SerializableModel {
   /// составом, — поэтому у них флаг стоит, а список непустой.
   bool participantsHidden;
 
-  _i4.RoomMemberRole viewerRole;
+  _i5.RoomMemberRole viewerRole;
 
   /// **TASK48**: текущий достигнутый тир эскалации support-комнаты
   /// (см. `Room.supportEscalationTier`). null для не-support-комнат и
@@ -191,8 +204,9 @@ abstract class RoomDetails implements _i1.SerializableModel {
     _i2.RoomType? roomType,
     List<_i3.RoomParticipant>? participants,
     int? totalParticipants,
+    List<_i4.RoomMemberLabel>? memberLabels,
     bool? participantsHidden,
-    _i4.RoomMemberRole? viewerRole,
+    _i5.RoomMemberRole? viewerRole,
     int? supportEscalationTier,
     bool? canEscalateSupport,
     int? autoCleanupTtlSeconds,
@@ -216,6 +230,8 @@ abstract class RoomDetails implements _i1.SerializableModel {
       'roomType': roomType.toJson(),
       'participants': participants.toJson(valueToJson: (v) => v.toJson()),
       'totalParticipants': totalParticipants,
+      if (memberLabels != null)
+        'memberLabels': memberLabels?.toJson(valueToJson: (v) => v.toJson()),
       'participantsHidden': participantsHidden,
       'viewerRole': viewerRole.toJson(),
       if (supportEscalationTier != null)
@@ -251,8 +267,9 @@ class _RoomDetailsImpl extends RoomDetails {
     required _i2.RoomType roomType,
     required List<_i3.RoomParticipant> participants,
     required int totalParticipants,
+    List<_i4.RoomMemberLabel>? memberLabels,
     bool? participantsHidden,
-    required _i4.RoomMemberRole viewerRole,
+    required _i5.RoomMemberRole viewerRole,
     int? supportEscalationTier,
     required bool canEscalateSupport,
     int? autoCleanupTtlSeconds,
@@ -272,6 +289,7 @@ class _RoomDetailsImpl extends RoomDetails {
          roomType: roomType,
          participants: participants,
          totalParticipants: totalParticipants,
+         memberLabels: memberLabels,
          participantsHidden: participantsHidden,
          viewerRole: viewerRole,
          supportEscalationTier: supportEscalationTier,
@@ -299,8 +317,9 @@ class _RoomDetailsImpl extends RoomDetails {
     _i2.RoomType? roomType,
     List<_i3.RoomParticipant>? participants,
     int? totalParticipants,
+    Object? memberLabels = _Undefined,
     bool? participantsHidden,
-    _i4.RoomMemberRole? viewerRole,
+    _i5.RoomMemberRole? viewerRole,
     Object? supportEscalationTier = _Undefined,
     bool? canEscalateSupport,
     Object? autoCleanupTtlSeconds = _Undefined,
@@ -330,6 +349,9 @@ class _RoomDetailsImpl extends RoomDetails {
       participants:
           participants ?? this.participants.map((e0) => e0.copyWith()).toList(),
       totalParticipants: totalParticipants ?? this.totalParticipants,
+      memberLabels: memberLabels is List<_i4.RoomMemberLabel>?
+          ? memberLabels
+          : this.memberLabels?.map((e0) => e0.copyWith()).toList(),
       participantsHidden: participantsHidden ?? this.participantsHidden,
       viewerRole: viewerRole ?? this.viewerRole,
       supportEscalationTier: supportEscalationTier is int?
