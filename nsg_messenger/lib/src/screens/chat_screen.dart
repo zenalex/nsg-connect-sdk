@@ -498,6 +498,14 @@ class _ChatScreenState extends State<ChatScreen>
   /// (`roomStateChanged{field='memberLabel'}`) — перечитываем состав, чтобы
   /// новая подпись появилась в открытом чате без перезахода.
   StreamSubscription<MessengerEvent>? _memberLabelEventsSub;
+
+  /// **#5663**: первичная разметка комнаты из N человек — N событий подписи
+  /// подряд. Схлопываем их в одно перечитывание состава.
+  late final _memberLabelRefetch = CoalescedTrigger(() {
+    if (!mounted) return;
+    MessengerRuntime.instance.rooms.invalidate(roomId: widget.roomId);
+    unawaited(_fetchRoomDetails());
+  });
   int? _peerUserId;
   Map<int, RoomParticipant>? _participantsByMessengerId;
   Map<String, RoomParticipant>? _participantsByMatrixId;
@@ -987,6 +995,8 @@ class _ChatScreenState extends State<ChatScreen>
   /// **#5663**: продукт сменил подпись участника этой комнаты. Кэш деталей
   /// сбрасываем сами (не полагаемся на порядок подписчиков шины) и
   /// перечитываем состав — подпись обновится в ленте и в шапках пузырей.
+  /// Пачка событий (разметка всей комнаты) даёт ОДИН запрос после затишья
+  /// 400 мс ([CoalescedTrigger]).
   void _onMemberLabelEvent(MessengerEvent event) {
     if (event.eventType != MessengerEventType.roomStateChanged ||
         event.roomStateField != 'memberLabel' ||
@@ -994,8 +1004,7 @@ class _ChatScreenState extends State<ChatScreen>
         !mounted) {
       return;
     }
-    MessengerRuntime.instance.rooms.invalidate(roomId: widget.roomId);
-    unawaited(_fetchRoomDetails());
+    _memberLabelRefetch.hit();
   }
 
   /// **TASK77 итер.1**: подгрузка объявленных ботами slash-команд для
@@ -1122,6 +1131,7 @@ class _ChatScreenState extends State<ChatScreen>
     _presencePollTimer?.cancel();
     unawaited(_presenceEventsSub?.cancel());
     unawaited(_memberLabelEventsSub?.cancel());
+    _memberLabelRefetch.cancel();
     _markReadTimer?.cancel();
     unawaited(_mentionInserts.close());
     _editTarget.dispose();
@@ -2042,8 +2052,24 @@ class _ChatScreenState extends State<ChatScreen>
     final p = _participantsByMatrixId?[senderMatrixUserId];
     if (p == null) return;
     final l = NsgL10n.of(context);
+    // **#5663**: у автора вне превью состава запись синтетическая (только
+    // подпись, без имени) — имя берём из его сообщений в ленте, как в
+    // шапке пузыря, а не localpart matrix id.
+    String? feedName() {
+      final state = _controller.state;
+      if (state is! MessagesReady) return null;
+      for (final m in state.messages) {
+        if (m.senderMatrixUserId == senderMatrixUserId &&
+            (m.senderDisplayName?.trim().isNotEmpty ?? false)) {
+          return m.senderDisplayName;
+        }
+      }
+      return null;
+    }
+
     final name =
         p.displayName ??
+        feedName() ??
         _matrixLocalpartOf(senderMatrixUserId) ??
         senderMatrixUserId;
     // **TASK77 итер.3**: у бота профиля контакта нет — метки и заметки про

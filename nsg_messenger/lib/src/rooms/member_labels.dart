@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:nsg_connect_client/nsg_connect_client.dart';
 
 /// **#5663**: индекс участников по matrix id с подписями участника в ЭТОЙ
@@ -49,4 +51,33 @@ bool hasMemberLabels(RoomDetails? details) {
     return true;
   }
   return details.participants.any((p) => visibleMemberLabel(p) != null);
+}
+
+/// **#5663**: схлопывает пачку событий подписи в одно действие. Первичная
+/// разметка комнаты из N человек — N state-событий подряд; без схлопывания
+/// каждый открытый чат сделал бы N запросов `getRoom`. Каждое [hit]
+/// перезапускает таймер; [action] выполняется один раз после затишья
+/// [delay].
+class CoalescedTrigger {
+  CoalescedTrigger(
+    this.action, {
+    this.delay = const Duration(milliseconds: 400),
+  });
+
+  final void Function() action;
+  final Duration delay;
+  Timer? _timer;
+
+  void hit() {
+    _timer?.cancel();
+    _timer = Timer(delay, () {
+      _timer = null;
+      action();
+    });
+  }
+
+  void cancel() {
+    _timer?.cancel();
+    _timer = null;
+  }
 }

@@ -1,3 +1,4 @@
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nsg_connect_client/nsg_connect_client.dart';
 import 'package:nsg_messenger/src/rooms/member_labels.dart';
@@ -71,5 +72,33 @@ void main() {
     expect(hasMemberLabels(d), isTrue);
     expect(visibleMemberLabel(participant(2, '@x:t', label: '')), isNull);
     expect(visibleMemberLabel(null), isNull);
+  });
+
+  group('CoalescedTrigger', () {
+    test('a burst of label events gives a single refetch', () {
+      fakeAsync((async) {
+        var runs = 0;
+        final trigger = CoalescedTrigger(() => runs++);
+        for (var i = 0; i < 30; i++) {
+          trigger.hit();
+          async.elapse(const Duration(milliseconds: 50));
+        }
+        expect(runs, 0);
+        async.elapse(const Duration(milliseconds: 400));
+        expect(runs, 1);
+        trigger.hit();
+        async.elapse(const Duration(milliseconds: 400));
+        expect(runs, 2);
+      });
+    });
+    test('cancel drops the pending refetch', () {
+      fakeAsync((async) {
+        var runs = 0;
+        final trigger = CoalescedTrigger(() => runs++)..hit();
+        trigger.cancel();
+        async.elapse(const Duration(seconds: 1));
+        expect(runs, 0);
+      });
+    });
   });
 }

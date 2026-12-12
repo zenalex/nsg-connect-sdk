@@ -9,6 +9,7 @@ import 'package:nsg_messenger/src/messages/messages_rpc.dart';
 import 'package:nsg_messenger/src/rooms/room_summary_tile.dart'
     show registerTimeagoLocales;
 import 'package:nsg_messenger/src/screens/chat_screen.dart';
+import 'package:nsg_messenger/src/widgets/nsg_avatar_image.dart';
 
 import '../test_helpers.dart';
 
@@ -251,6 +252,55 @@ void main() {
       expect(find.text('Родитель игрока Сидоров С.'), findsOneWidget);
       expect(find.text('Тренер «Зенит-2014»'), findsOneWidget);
     });
+
+    testWidgets(
+      'тап по аватару автора вне превью — имя из ленты, не localpart',
+      (tester) async {
+        await pumpChat(
+          tester,
+          roomDetails: details(
+            // Аватары в ленте — у групп.
+            roomType: RoomType.group,
+            participants: [
+              participant(id: 42, mxid: selfMxid, name: 'Self'),
+              participant(id: 4, mxid: coachMxid, name: 'Петров П.'),
+            ],
+            totalParticipants: 45,
+            memberLabels: [
+              RoomMemberLabel(
+                messengerUserId: 5,
+                matrixUserId: parentMxid,
+                label: 'Родитель игрока Сидоров С.',
+              ),
+            ],
+          ),
+          feed: [
+            MessengerMessage(
+              matrixEventId: 'e2',
+              roomId: 7,
+              matrixRoomId: '!r:t',
+              senderMessengerUserId: 5,
+              senderMatrixUserId: parentMxid,
+              senderDisplayName: 'Сидорова А.',
+              msgType: 'm.text',
+              body: 'Мы будем к 10',
+              serverTimestamp: DateTime.utc(2026, 1, 1, 0, 2),
+            ),
+            ...teamFeed().skip(1),
+          ],
+        );
+
+        final avatar = find.byWidgetPredicate(
+          (w) => w is NsgAvatarImage && w.fallbackName == 'Сидорова А.',
+        );
+        expect(avatar, findsOneWidget);
+        await tester.tap(avatar);
+        await tester.pumpAndSettle();
+        // Имя в шапке пузыря + в листе действий; localpart «parent» — нет.
+        expect(find.text('Сидорова А.'), findsNWidgets(2));
+        expect(find.text('parent'), findsNothing);
+      },
+    );
 
     testWidgets('без подписей — как раньше (нет второй строки)', (
       tester,
