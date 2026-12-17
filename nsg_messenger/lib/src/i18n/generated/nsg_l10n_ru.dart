@@ -227,6 +227,15 @@ class NsgL10nRu extends NsgL10n {
   String get chatsListFolderOtherSection => 'Чаты';
 
   @override
+  String get chatsListFolderTeamSection => 'Команды';
+
+  @override
+  String get chatsListFolderTournamentSection => 'Турниры';
+
+  @override
+  String get chatsListFolderOtherChatsSection => 'Прочие чаты';
+
+  @override
   String get chatsListFolderSupport => 'Поддержка';
 
   @override

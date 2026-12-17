@@ -278,6 +278,18 @@
   "@chatsListFolderOtherSection": {
     "description": "TASK44 фаза 1: заголовок секции остальных (не-support) комнат внутри продуктовой папки, когда над ними есть секция Support."
   },
+  "chatsListFolderTeamSection": "Teams",
+  "@chatsListFolderTeamSection": {
+    "description": "#5666: заголовок секции командных комнат в embeddedProduct («Мои чаты»)."
+  },
+  "chatsListFolderTournamentSection": "Tournaments",
+  "@chatsListFolderTournamentSection": {
+    "description": "#5666: заголовок секции турнирных комнат в embeddedProduct («Мои чаты»)."
+  },
+  "chatsListFolderOtherChatsSection": "Other chats",
+  "@chatsListFolderOtherChatsSection": {
+    "description": "#5666: fallback-заголовок секции прочих комнат в embeddedProduct («Мои чаты»)."
+  },
   "chatsListFolderSupport": "Support",
   "@chatsListFolderSupport": {
     "description": "TASK75: имя агрегатной папки-строки «Поддержка» в корне списка чатов (операторский инбокс). Раньше FolderRow рисовал её как «Product 0» — у агрегатной папки нет productId."

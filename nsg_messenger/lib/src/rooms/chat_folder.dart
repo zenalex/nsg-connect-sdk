@@ -631,6 +631,142 @@ List<ChatRootRow> supportRootRows(List<ChatRootRow> rows) => [
       row,
 ];
 
+/// Группа комнат в режиме `MessengerMode.embeddedProduct` («Мои чаты»).
+enum ChatEntityGroup { team, tournament, support, other }
+
+const Set<String> _supportEntityTypes = {
+  'support',
+  'support_ticket',
+  'managed:organizersupport',
+  'managed:futbolistasupport',
+};
+
+const Set<String> _teamEntityTypes = {
+  'team',
+  'team_room',
+  'managed:team',
+  'managed:teamcoachplayers',
+  'managed:teamcoachparents',
+  'managed:teamparents',
+  'managed:teamplayers',
+};
+
+const Set<String> _tournamentEntityTypes = {
+  'tournament',
+  'tournament_room',
+  'managed:tournament',
+  'managed:tournamentcoaches',
+  'managed:tournamentnews',
+};
+
+/// Классифицирует комнату по `productEntityType` / `roomType` для
+/// группировки в `embeddedProduct`. Комнаты с отсутствующим или
+/// неизвестным `productEntityType` попадают в [ChatEntityGroup.other].
+ChatEntityGroup classifyRoomEntityGroup(RoomSummary room) {
+  final entityType = room.productEntityType?.trim().toLowerCase() ?? '';
+  if (room.roomType == RoomType.support ||
+      _supportEntityTypes.contains(entityType)) {
+    return ChatEntityGroup.support;
+  }
+  if (_teamEntityTypes.contains(entityType) ||
+      (entityType.isEmpty && room.roomType == RoomType.team)) {
+    return ChatEntityGroup.team;
+  }
+  if (_tournamentEntityTypes.contains(entityType)) {
+    return ChatEntityGroup.tournament;
+  }
+  return ChatEntityGroup.other;
+}
+
+/// Элемент списка «Мои чаты» в режиме `MessengerMode.embeddedProduct`.
+sealed class EmbeddedChatListEntry {
+  const EmbeddedChatListEntry();
+}
+
+/// Заголовок секции группировки по сущности продукта (`team` / `tournament`
+/// / `support` / fallback `other`).
+final class EmbeddedChatSectionHeader extends EmbeddedChatListEntry {
+  const EmbeddedChatSectionHeader(this.group);
+
+  final ChatEntityGroup group;
+}
+
+/// Строка чата или существующей папки (`custom` / `saved` / `support`)
+/// внутри `embeddedProduct`.
+final class EmbeddedChatRowEntry extends EmbeddedChatListEntry {
+  const EmbeddedChatRowEntry(this.row);
+
+  final ChatRootRow row;
+}
+
+/// Группирует список комнат и папок для `MessengerMode.embeddedProduct`
+/// («Мои чаты») по категориям `team`, `tournament`, `support` и fallback
+/// `other`, сохраняя `custom` / `saved` / `support`-папки нетронутыми.
+List<EmbeddedChatListEntry> buildEmbeddedChatEntries(
+  List<RoomSummary> rooms,
+  List<ChatFolder> folders,
+) {
+  final pinnedRows = <ChatRootRow>[
+    for (final f in folders)
+      if (f.kind == ChatFolderKind.custom || f.kind == ChatFolderKind.saved)
+        ChatFolderRow(f),
+  ];
+  _sortRootRows(pinnedRows);
+
+  final buckets = <ChatEntityGroup, List<ChatRootRow>>{
+    ChatEntityGroup.team: <ChatRootRow>[],
+    ChatEntityGroup.tournament: <ChatRootRow>[],
+    ChatEntityGroup.support: <ChatRootRow>[
+      for (final f in folders)
+        if (f.kind == ChatFolderKind.support) ChatFolderRow(f),
+    ],
+    ChatEntityGroup.other: <ChatRootRow>[],
+  };
+
+  for (final r in rooms) {
+    if (isDismissedSupportRoom(r) || isSupportInboxRoom(r) || isSavedRoom(r)) {
+      continue;
+    }
+    buckets[classifyRoomEntityGroup(r)]!.add(ChatRoomRow(r));
+  }
+
+  for (final bucket in buckets.values) {
+    _sortRootRows(bucket);
+  }
+
+  final hasKnownGroup =
+      buckets[ChatEntityGroup.team]!.isNotEmpty ||
+      buckets[ChatEntityGroup.tournament]!.isNotEmpty ||
+      buckets[ChatEntityGroup.support]!.isNotEmpty;
+
+  final entries = <EmbeddedChatListEntry>[
+    for (final row in pinnedRows) EmbeddedChatRowEntry(row),
+  ];
+
+  if (!hasKnownGroup) {
+    for (final row in buckets[ChatEntityGroup.other]!) {
+      entries.add(EmbeddedChatRowEntry(row));
+    }
+    return entries;
+  }
+
+  const order = <ChatEntityGroup>[
+    ChatEntityGroup.team,
+    ChatEntityGroup.tournament,
+    ChatEntityGroup.support,
+    ChatEntityGroup.other,
+  ];
+  for (final group in order) {
+    final rows = buckets[group]!;
+    if (rows.isEmpty) continue;
+    entries.add(EmbeddedChatSectionHeader(group));
+    for (final row in rows) {
+      entries.add(EmbeddedChatRowEntry(row));
+    }
+  }
+  return entries;
+}
+
 /// Время закрепления строки-чата (issue #253); `null` — не закреплена.
 DateTime? _pinnedAt(ChatRootRow row) => switch (row) {
   ChatRoomRow(:final room) => room.pinnedAt,
