@@ -57,6 +57,7 @@ import '../messages/messages_rpc.dart';
 import '../messages/messages_state.dart';
 import '../messages/typing_label.dart';
 import '../messenger_runtime.dart';
+import '../nsg_messenger.dart' show NsgMessenger;
 import 'chat_route.dart';
 import 'bot_card_screen.dart';
 import 'contact_profile_screen.dart';
@@ -175,6 +176,7 @@ class ChatScreen extends StatefulWidget {
     @visibleForTesting this.roomTaskStatsFetcherOverride,
     @visibleForTesting this.openRoomTasksOverride,
     @visibleForTesting this.botCommandsOverride,
+    @visibleForTesting this.roomDetailsLoaderOverride,
   });
 
   final int roomId;
@@ -330,6 +332,10 @@ class ChatScreen extends StatefulWidget {
   /// инициализированного runtime singleton (controllerOverride-flow
   /// идёт без runtime).
   final double? loadMoreThresholdPxOverride;
+
+  /// **#5785**: visible-for-testing асинхронный загрузчик [RoomDetails],
+  /// чтобы проверить задержку метаданных и смену `roomId` без runtime.
+  final Future<RoomDetails> Function(int roomId)? roomDetailsLoaderOverride;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -634,6 +640,14 @@ class _ChatScreenState extends State<ChatScreen>
   /// запуск стоил бы второй порции запросов там, где мы их экономим.
   bool _initialLoadStarted = false;
 
+  /// **#5785**: `roomId`, для которого уже отправлен сигнал первого показа
+  /// в текущем экземпляре State.
+  int? _reportedRoomId;
+
+  /// **#5785**: `roomId`, для которого уже прошёл первый видимый кадр
+  /// (активная вкладка, экран не перекрыт маршрутом).
+  int? _visibleFrameRoomId;
+
   /// Ключ панели в [PaneLoadQueue] — САМА панель, а не её комната.
   ///
   /// Ключом по комнате казалось экономнее («пересозданная панель той же
@@ -738,6 +752,44 @@ class _ChatScreenState extends State<ChatScreen>
     if (widget.active) {
       _firePresence(currentRoomId: widget.roomId, foreground: true);
     }
+    _scheduleRoomOpenedReport();
+  }
+
+  void _scheduleRoomOpenedReport() {
+    if (!widget.active || _routeCovered || _reportedRoomId == widget.roomId) {
+      return;
+    }
+    final scheduledRoomId = widget.roomId;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          widget.roomId != scheduledRoomId ||
+          !widget.active ||
+          _routeCovered) {
+        return;
+      }
+      _visibleFrameRoomId = scheduledRoomId;
+      _maybeReportRoomOpened();
+    });
+  }
+
+  void _maybeReportRoomOpened() {
+    if (!mounted ||
+        !widget.active ||
+        _routeCovered ||
+        _reportedRoomId == widget.roomId ||
+        _visibleFrameRoomId != widget.roomId) {
+      return;
+    }
+    final details = _roomDetails;
+    if (details == null || details.id != widget.roomId) {
+      return;
+    }
+    _reportedRoomId = widget.roomId;
+    NsgMessenger.onRoomOpened?.call(
+      widget.roomId,
+      productEntityType: details.productEntityType,
+      roomType: details.roomType,
+    );
   }
 
   /// **Issue #141**: стартовая загрузка панели одним куском.
@@ -813,6 +865,25 @@ class _ChatScreenState extends State<ChatScreen>
       // комнаты: дедуп считал, что метить нечего.
       _flushMarkRead(force: true);
     }
+    if (!widget.active && old.active) {
+      _visibleFrameRoomId = null;
+    }
+    if (widget.roomId != old.roomId) {
+      _visibleFrameRoomId = null;
+      final nextDetails = widget.roomDetailsOverride;
+      if (nextDetails != null) {
+        _applyRoomDetails(nextDetails);
+      } else {
+        _roomDetails = null;
+        if (widget.roomDetailsLoaderOverride != null ||
+            widget.controllerOverride == null) {
+          unawaited(_fetchRoomDetails());
+        }
+      }
+      _scheduleRoomOpenedReport();
+    } else if (widget.active && !old.active) {
+      _scheduleRoomOpenedReport();
+    }
     // **Issue #53**: у keep-alive экрана (панель/вкладка рабочего набора)
     // цель перехода может смениться «на лету» — тап по уведомлению УЖЕ
     // открытого чата приносит новый target. Снимаем одноразовую защёлку и
@@ -884,6 +955,7 @@ class _ChatScreenState extends State<ChatScreen>
   @override
   void didPushNext() {
     _routeCovered = true;
+    _visibleFrameRoomId = null;
     if (widget.active && _appResumed) {
       _firePresence(currentRoomId: null, foreground: true);
     }
@@ -908,6 +980,7 @@ class _ChatScreenState extends State<ChatScreen>
     // обсуждения; newest event ленты она не двигает, и дедуп счёл бы, что
     // метить нечего.
     _flushMarkRead(force: true);
+    _scheduleRoomOpenedReport();
   }
 
   @override
@@ -976,16 +1049,21 @@ class _ChatScreenState extends State<ChatScreen>
   /// reply chip resolution. Не блокирует render — bubble / composer
   /// degrade gracefully когда `_participantsByMessengerId == null`.
   Future<void> _fetchRoomDetails() async {
+    final loader = widget.roomDetailsLoaderOverride;
     // В test-mode (`controllerOverride` set) MessengerRuntime может быть
-    // не инициализирован — skip silently. Production flow всегда имеет
-    // runtime после init.
-    if (widget.controllerOverride != null) return;
+    // не инициализирован — skip silently, если не задан test-loader.
+    if (loader == null && widget.controllerOverride != null) return;
+    final requestedRoomId = widget.roomId;
     try {
-      final rooms = MessengerRuntime.instance.rooms;
-      final details = await rooms.get(widget.roomId);
-      if (!mounted) return;
+      final details = loader != null
+          ? await loader(requestedRoomId)
+          : await MessengerRuntime.instance.rooms.get(requestedRoomId);
+      if (!mounted || widget.roomId != requestedRoomId) return;
       setState(() => _applyRoomDetails(details));
-      unawaited(_fetchPeerLastSeen(details));
+      _maybeReportRoomOpened();
+      if (loader == null) {
+        unawaited(_fetchPeerLastSeen(details));
+      }
     } catch (_) {
       // Tolerable: bubble без mention-styling, composer без typeahead.
       // Reply / send всё ещё работают.
