@@ -308,6 +308,15 @@ class ChatsListController extends ChangeNotifier {
     return buildRootRows(rooms, folders);
   }
 
+  /// Группированный список для `MessengerMode.embeddedProduct` («Мои чаты»):
+  /// секции `team` / `tournament` / `support` / fallback `other` при
+  /// сохранении `custom` / `saved` / `support` папок.
+  List<EmbeddedChatListEntry> get embeddedEntries {
+    final rooms = _currentRooms;
+    if (rooms == null) return const <EmbeddedChatListEntry>[];
+    return buildEmbeddedChatEntries(rooms, folders);
+  }
+
   /// Комнаты внутри продуктовой папки [folderKey] ([ChatFolder.selectionKey],
   /// напр. `product:10`) — для drill-in экрана папки. Реактивно берёт
   /// текущий список комнат, поэтому realtime-refresh обновляет и содержимое

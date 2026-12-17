@@ -223,6 +223,15 @@ class NsgL10nEn extends NsgL10n {
   String get chatsListFolderOtherSection => 'Chats';
 
   @override
+  String get chatsListFolderTeamSection => 'Teams';
+
+  @override
+  String get chatsListFolderTournamentSection => 'Tournaments';
+
+  @override
+  String get chatsListFolderOtherChatsSection => 'Other chats';
+
+  @override
   String get chatsListFolderSupport => 'Support';
 
   @override

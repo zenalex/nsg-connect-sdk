@@ -475,6 +475,24 @@ abstract class NsgL10n {
   /// **'Chats'**
   String get chatsListFolderOtherSection;
 
+  /// #5666: заголовок секции командных комнат в embeddedProduct («Мои чаты»).
+  ///
+  /// In en, this message translates to:
+  /// **'Teams'**
+  String get chatsListFolderTeamSection;
+
+  /// #5666: заголовок секции турнирных комнат в embeddedProduct («Мои чаты»).
+  ///
+  /// In en, this message translates to:
+  /// **'Tournaments'**
+  String get chatsListFolderTournamentSection;
+
+  /// #5666: fallback-заголовок секции прочих комнат в embeddedProduct («Мои чаты»).
+  ///
+  /// In en, this message translates to:
+  /// **'Other chats'**
+  String get chatsListFolderOtherChatsSection;
+
   /// TASK75: имя агрегатной папки-строки «Поддержка» в корне списка чатов (операторский инбокс). Раньше FolderRow рисовал её как «Product 0» — у агрегатной папки нет productId.
   ///
   /// In en, this message translates to:

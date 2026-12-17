@@ -95,11 +95,16 @@ class _ChatsListScreenState extends State<ChatsListScreen> {
                   _ => const <RoomSummary>[],
                 })
               : const <RoomSummary>[];
-          return _Body(
+          final useEmbeddedGroups =
+              !_searching && widget.mode == MessengerMode.embeddedProduct;
+          return ChatsListBody(
             state: _controller.state,
             rootRows: _searching
                 ? [for (final r in searchRooms) ChatRoomRow(r)]
                 : _controller.rootRows,
+            embeddedEntries: useEmbeddedGroups
+                ? _controller.embeddedEntries
+                : null,
             searching: _searching,
             onRefresh: () => _controller.refresh(force: true),
             onTapRoom: (id) => Navigator.of(context).push(
@@ -287,10 +292,13 @@ class _FilterMenuButton extends StatelessWidget {
   }
 }
 
-class _Body extends StatelessWidget {
-  const _Body({
+@visibleForTesting
+class ChatsListBody extends StatelessWidget {
+  const ChatsListBody({
+    super.key,
     required this.state,
     required this.rootRows,
+    this.embeddedEntries,
     required this.searching,
     required this.onRefresh,
     required this.onTapRoom,
@@ -304,6 +312,7 @@ class _Body extends StatelessWidget {
   /// `ChatsListController.rootRows`. В режиме поиска — плоский список
   /// комнат, обёрнутых в [ChatRoomRow].
   final List<ChatRootRow> rootRows;
+  final List<EmbeddedChatListEntry>? embeddedEntries;
 
   final bool searching;
   final Future<void> Function() onRefresh;
@@ -317,6 +326,7 @@ class _Body extends StatelessWidget {
       ChatsListLoading() => const Center(child: CircularProgressIndicator()),
       ChatsListReady(refreshing: final refreshing) => _Loaded(
         rows: rootRows,
+        embeddedEntries: embeddedEntries,
         refreshing: refreshing,
         searching: searching,
         onRefresh: onRefresh,
@@ -329,6 +339,7 @@ class _Body extends StatelessWidget {
             ? _ErrorEmpty(error: e, onRetry: onRefresh)
             : _Loaded(
                 rows: rootRows,
+                embeddedEntries: embeddedEntries,
                 refreshing: false,
                 searching: searching,
                 onRefresh: onRefresh,
@@ -344,6 +355,7 @@ class _Body extends StatelessWidget {
 class _Loaded extends StatelessWidget {
   const _Loaded({
     required this.rows,
+    this.embeddedEntries,
     required this.refreshing,
     required this.searching,
     required this.onRefresh,
@@ -356,6 +368,7 @@ class _Loaded extends StatelessWidget {
   /// TASK44 фаза 1.5: корневые строки списка — [ChatRoomRow] (обычный чат)
   /// или [ChatFolderRow] (строка-папка продукта).
   final List<ChatRootRow> rows;
+  final List<EmbeddedChatListEntry>? embeddedEntries;
   final bool refreshing;
   final bool searching;
 
@@ -367,6 +380,8 @@ class _Loaded extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final entries = embeddedEntries;
+    final isEmpty = entries != null ? entries.isEmpty : rows.isEmpty;
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: Column(
@@ -374,18 +389,30 @@ class _Loaded extends StatelessWidget {
           if (errorBanner != null) ConnectionLostBanner(error: errorBanner!),
           if (refreshing) const LinearProgressIndicator(minHeight: 2),
           Expanded(
-            child: rows.isEmpty
+            child: isEmpty
                 ? _EmptyState(searching: searching)
                 : ListView.builder(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    itemCount: rows.length,
-                    itemBuilder: (_, i) => _rowWidget(rows[i]),
+                    itemCount: entries != null ? entries.length : rows.length,
+                    itemBuilder: (_, i) => entries != null
+                        ? _embeddedEntryWidget(context, entries[i])
+                        : _rowWidget(rows[i]),
                   ),
           ),
         ],
       ),
     );
   }
+
+  Widget _embeddedEntryWidget(
+    BuildContext context,
+    EmbeddedChatListEntry entry,
+  ) => switch (entry) {
+    EmbeddedChatSectionHeader(:final group) => _EmbeddedSectionHeader(
+      group: group,
+    ),
+    EmbeddedChatRowEntry(:final row) => _rowWidget(row),
+  };
 
   Widget _rowWidget(ChatRootRow row) => switch (row) {
     ChatRoomRow(room: final r) => RoomSummaryTile(
@@ -398,6 +425,35 @@ class _Loaded extends StatelessWidget {
       onTap: () => onTapFolder(f),
     ),
   };
+}
+
+class _EmbeddedSectionHeader extends StatelessWidget {
+  const _EmbeddedSectionHeader({required this.group});
+
+  final ChatEntityGroup group;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = NsgL10n.of(context);
+    final label = switch (group) {
+      ChatEntityGroup.team => l.chatsListFolderTeamSection,
+      ChatEntityGroup.tournament => l.chatsListFolderTournamentSection,
+      ChatEntityGroup.support => l.chatsListFolderSupportSection,
+      ChatEntityGroup.other => l.chatsListFolderOtherChatsSection,
+    };
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Text(
+        label.toUpperCase(),
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.5,
+        ),
+      ),
+    );
+  }
 }
 
 class _EmptyState extends StatelessWidget {
