@@ -353,4 +353,79 @@ void main() {
       expect(classifyRoomEntityGroup(directManaged), ChatEntityGroup.other);
     },
   );
+
+  testWidgets(
+    '6. NsgMessenger.chatsListView по умолчанию сохраняет плоский список (в т.ч. с поддержкой) и включает секции только при groupEmbeddedRooms=true в embeddedProduct',
+    (tester) async {
+      await NsgMessenger.initDemo(
+        rooms: [
+          DemoRoomFixture(
+            id: 501,
+            name: 'Поддержка клуба',
+            roomType: 'support',
+            lastMessageAt: DateTime.utc(2026, 12, 17, 10),
+          ),
+          DemoRoomFixture(
+            id: 502,
+            name: 'Личный чат',
+            roomType: 'direct',
+            lastMessageAt: DateTime.utc(2026, 12, 17, 9),
+          ),
+        ],
+      );
+      addTearDown(NsgMessenger.dispose);
+
+      // Без параметра (прежнее поведение): плоский список даже при наличии поддержки.
+      await tester.pumpWidget(
+        wrapL10n(NsgMessenger.chatsListView(), locale: const Locale('ru')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Поддержка клуба'), findsOneWidget);
+      expect(find.text('Личный чат'), findsOneWidget);
+      expect(find.text('ПОДДЕРЖКА'), findsNothing);
+      expect(find.text('ПРОЧИЕ ЧАТЫ'), findsNothing);
+
+      // Явный groupEmbeddedRooms: false — также плоский список.
+      await tester.pumpWidget(
+        wrapL10n(
+          NsgMessenger.chatsListView(groupEmbeddedRooms: false),
+          locale: const Locale('ru'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Поддержка клуба'), findsOneWidget);
+      expect(find.text('Личный чат'), findsOneWidget);
+      expect(find.text('ПОДДЕРЖКА'), findsNothing);
+      expect(find.text('ПРОЧИЕ ЧАТЫ'), findsNothing);
+
+      // Явный groupEmbeddedRooms: true в embeddedProduct — секции включены.
+      await tester.pumpWidget(
+        wrapL10n(
+          NsgMessenger.chatsListView(groupEmbeddedRooms: true),
+          locale: const Locale('ru'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('ПОДДЕРЖКА'), findsOneWidget);
+      expect(find.text('ПРОЧИЕ ЧАТЫ'), findsOneWidget);
+      expect(find.text('Поддержка клуба'), findsOneWidget);
+      expect(find.text('Личный чат'), findsOneWidget);
+
+      // standalone с groupEmbeddedRooms: true сохраняет прежний режим standalone без секций.
+      await tester.pumpWidget(
+        wrapL10n(
+          NsgMessenger.chatsListView(
+            mode: MessengerMode.standalone,
+            groupEmbeddedRooms: true,
+          ),
+          locale: const Locale('ru'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('ПОДДЕРЖКА'), findsNothing);
+      expect(find.text('ПРОЧИЕ ЧАТЫ'), findsNothing);
+      expect(find.text('Поддержка клуба'), findsOneWidget);
+      expect(find.text('Личный чат'), findsOneWidget);
+    },
+  );
 }

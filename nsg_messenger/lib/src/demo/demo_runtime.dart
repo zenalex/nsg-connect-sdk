@@ -139,6 +139,7 @@ class DemoRuntimeData {
       archived: r.archived,
       muted: r.mutedUntil != null && r.mutedUntil!.isAfter(DateTime.now()),
       roomType: _roomTypeFromString(r.roomType),
+      supportViewerIsRequester: r.roomType == 'support' ? true : null,
     );
   }
 

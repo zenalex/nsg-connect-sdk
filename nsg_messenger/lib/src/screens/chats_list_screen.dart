@@ -19,9 +19,14 @@ import 'folder_chats_screen.dart';
 /// sealed [ChatsListState] с no-flicker `lastKnown` pattern; rebuild
 /// через [ListenableBuilder].
 class ChatsListScreen extends StatefulWidget {
-  const ChatsListScreen({super.key, this.mode = MessengerMode.embeddedProduct});
+  const ChatsListScreen({
+    super.key,
+    this.mode = MessengerMode.embeddedProduct,
+    this.groupEmbeddedRooms = false,
+  });
 
   final MessengerMode mode;
+  final bool groupEmbeddedRooms;
 
   @override
   State<ChatsListScreen> createState() => _ChatsListScreenState();
@@ -96,7 +101,9 @@ class _ChatsListScreenState extends State<ChatsListScreen> {
                 })
               : const <RoomSummary>[];
           final useEmbeddedGroups =
-              !_searching && widget.mode == MessengerMode.embeddedProduct;
+              !_searching &&
+              widget.mode == MessengerMode.embeddedProduct &&
+              widget.groupEmbeddedRooms;
           return ChatsListBody(
             state: _controller.state,
             rootRows: _searching
