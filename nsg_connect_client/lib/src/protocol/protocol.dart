@@ -375,6 +375,9 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _i327;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _i328;
+import 'scoped_appeal_message.dart' as _i329;
+import 'scoped_appeal_thread.dart' as _i330;
+import 'support_thread_grant_receipt.dart' as _i331;
 export 'announcement.dart';
 export 'announcement_recipient.dart';
 export 'announcement_seen.dart';
@@ -612,6 +615,9 @@ export 'room_participant.dart';
 export 'room_summary.dart';
 export 'room_task_stats.dart';
 export 'room_task_view.dart';
+export 'scoped_appeal_message.dart';
+export 'scoped_appeal_thread.dart';
+export 'support_thread_grant_receipt.dart';
 export 'sticker.dart';
 export 'sticker_pack.dart';
 export 'sticker_pack_view.dart';
@@ -1388,6 +1394,15 @@ class Protocol extends _i1.SerializationManager {
     }
     if (t == _i238.RoomTaskView) {
       return _i238.RoomTaskView.fromJson(data) as T;
+    }
+    if (t == _i329.ScopedAppealMessage) {
+      return _i329.ScopedAppealMessage.fromJson(data) as T;
+    }
+    if (t == _i330.ScopedAppealThread) {
+      return _i330.ScopedAppealThread.fromJson(data) as T;
+    }
+    if (t == _i331.SupportThreadGrantReceipt) {
+      return _i331.SupportThreadGrantReceipt.fromJson(data) as T;
     }
     if (t == _i239.Sticker) {
       return _i239.Sticker.fromJson(data) as T;
@@ -2419,6 +2434,20 @@ class Protocol extends _i1.SerializationManager {
     if (t == _i1.getType<_i238.RoomTaskView?>()) {
       return (data != null ? _i238.RoomTaskView.fromJson(data) : null) as T;
     }
+    if (t == _i1.getType<_i329.ScopedAppealMessage?>()) {
+      return (data != null ? _i329.ScopedAppealMessage.fromJson(data) : null)
+          as T;
+    }
+    if (t == _i1.getType<_i330.ScopedAppealThread?>()) {
+      return (data != null ? _i330.ScopedAppealThread.fromJson(data) : null)
+          as T;
+    }
+    if (t == _i1.getType<_i331.SupportThreadGrantReceipt?>()) {
+      return (data != null
+              ? _i331.SupportThreadGrantReceipt.fromJson(data)
+              : null)
+          as T;
+    }
     if (t == _i1.getType<_i239.Sticker?>()) {
       return (data != null ? _i239.Sticker.fromJson(data) : null) as T;
     }
@@ -2674,6 +2703,12 @@ class Protocol extends _i1.SerializationManager {
                     .map((e) => deserialize<_i233.RoomMemberLabel>(e))
                     .toList()
               : null)
+          as T;
+    }
+    if (t == List<_i329.ScopedAppealMessage>) {
+      return (data as List)
+              .map((e) => deserialize<_i329.ScopedAppealMessage>(e))
+              .toList()
           as T;
     }
     if (t == List<_i236.RoomSummary>) {
@@ -3346,6 +3381,9 @@ class Protocol extends _i1.SerializationManager {
       _i236.RoomSummary => 'RoomSummary',
       _i237.RoomTaskStats => 'RoomTaskStats',
       _i238.RoomTaskView => 'RoomTaskView',
+      _i329.ScopedAppealMessage => 'ScopedAppealMessage',
+      _i330.ScopedAppealThread => 'ScopedAppealThread',
+      _i331.SupportThreadGrantReceipt => 'SupportThreadGrantReceipt',
       _i239.Sticker => 'Sticker',
       _i240.StickerPack => 'StickerPack',
       _i241.StickerPackView => 'StickerPackView',
@@ -3864,6 +3902,12 @@ class Protocol extends _i1.SerializationManager {
         return 'RoomTaskStats';
       case _i238.RoomTaskView():
         return 'RoomTaskView';
+      case _i329.ScopedAppealMessage():
+        return 'ScopedAppealMessage';
+      case _i330.ScopedAppealThread():
+        return 'ScopedAppealThread';
+      case _i331.SupportThreadGrantReceipt():
+        return 'SupportThreadGrantReceipt';
       case _i239.Sticker():
         return 'Sticker';
       case _i240.StickerPack():
@@ -4662,6 +4706,15 @@ class Protocol extends _i1.SerializationManager {
     }
     if (dataClassName == 'RoomTaskView') {
       return deserialize<_i238.RoomTaskView>(data['data']);
+    }
+    if (dataClassName == 'ScopedAppealMessage') {
+      return deserialize<_i329.ScopedAppealMessage>(data['data']);
+    }
+    if (dataClassName == 'ScopedAppealThread') {
+      return deserialize<_i330.ScopedAppealThread>(data['data']);
+    }
+    if (dataClassName == 'SupportThreadGrantReceipt') {
+      return deserialize<_i331.SupportThreadGrantReceipt>(data['data']);
     }
     if (dataClassName == 'Sticker') {
       return deserialize<_i239.Sticker>(data['data']);

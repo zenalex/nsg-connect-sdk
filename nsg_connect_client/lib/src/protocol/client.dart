@@ -216,6 +216,8 @@ import 'package:nsg_connect_client/src/protocol/task_manager_config.dart'
 import 'package:nsg_connect_client/src/protocol/greetings/greeting.dart'
     as _i130;
 import 'protocol.dart' as _i131;
+import 'package:nsg_connect_client/src/protocol/scoped_appeal_thread.dart' as _i132;
+import 'package:nsg_connect_client/src/protocol/support_thread_grant_receipt.dart' as _i133;
 
 /// By extending [EmailIdpBaseEndpoint], the email identity provider endpoints
 /// are made available on the server and enable the corresponding sign-in widget
@@ -3179,6 +3181,78 @@ class EndpointManagedRoom extends _i2.EndpointRef {
       'fromStatus': fromStatus,
       'toStatus': toStatus,
       'text': text,
+    },
+    authenticated: false,
+  );
+
+  /// **#5567**: выдать представителю организатора доступ к ОДНОМУ обращению
+  /// (треду support-комнаты) без членства в комнате. Продукт уже проверил
+  /// полномочия сотрудника. Повтор — та же выдача; тот же ключ с другим
+  /// смыслом — 409; корень не является корнем треда комнаты — 400.
+  /// [expiresAt] (необязательно) — срок выдачи на стороне Connect: после него
+  /// чтение/ответ/вложения отказывают, повтор того же ключа — 409
+  /// `grant_expired`; срок в прошлом — 400 `expiresAt`.
+  _i3.Future<_i133.SupportThreadGrantReceipt> grantSupportThread({
+    required String tenantExternalKey,
+    required String productExternalKey,
+    required String serviceSecret,
+    required int roomId,
+    required String threadRootEventId,
+    required String appealId,
+    required String granteeExternalUserId,
+    required String granteeDisplayName,
+    required String organizerExternalId,
+    required String organizerName,
+    required String idempotencyKey,
+    DateTime? expiresAt,
+  }) => caller.callServerEndpoint<_i133.SupportThreadGrantReceipt>(
+    'managedRoom',
+    'grantSupportThread',
+    {
+      'tenantExternalKey': tenantExternalKey,
+      'productExternalKey': productExternalKey,
+      'serviceSecret': serviceSecret,
+      'roomId': roomId,
+      'threadRootEventId': threadRootEventId,
+      'appealId': appealId,
+      'granteeExternalUserId': granteeExternalUserId,
+      'granteeDisplayName': granteeDisplayName,
+      'organizerExternalId': organizerExternalId,
+      'organizerName': organizerName,
+      'idempotencyKey': idempotencyKey,
+      'expiresAt': expiresAt,
+    },
+    authenticated: false,
+  );
+
+  /// **#5567**: отозвать доступ (роль снята, обращение закрыто). Повторный
+  /// отзыв — false, не ошибка.
+  ///
+  /// Необязательные [idempotencyKeys] (+ привязка [roomId] /
+  /// [threadRootEventId]) — ключи отзываемых выдач: Connect записывает их
+  /// отозванными, и выдача с таким ключом, дошедшая позже отзыва, получает
+  /// 409 `grant_revoked`. Без них — прежнее поведение.
+  _i3.Future<bool> revokeSupportThread({
+    required String tenantExternalKey,
+    required String productExternalKey,
+    required String serviceSecret,
+    required String appealId,
+    required String granteeExternalUserId,
+    List<String>? idempotencyKeys,
+    int? roomId,
+    String? threadRootEventId,
+  }) => caller.callServerEndpoint<bool>(
+    'managedRoom',
+    'revokeSupportThread',
+    {
+      'tenantExternalKey': tenantExternalKey,
+      'productExternalKey': productExternalKey,
+      'serviceSecret': serviceSecret,
+      'appealId': appealId,
+      'granteeExternalUserId': granteeExternalUserId,
+      'idempotencyKeys': idempotencyKeys,
+      'roomId': roomId,
+      'threadRootEventId': threadRootEventId,
     },
     authenticated: false,
   );
@@ -6998,6 +7072,60 @@ class EndpointPulse extends _i2.EndpointRef {
       );
 }
 
+/// **#5567**: представитель организатора работает с ОДНИМ обращением, к
+/// которому продукт выдал доступ (`managedRoom.grantSupportThread`).
+///
+/// Участником Matrix-комнаты он не становится: чтение, ответ и вложения идут
+/// через служебного бота комнаты, а доступ проверяется по выдаче. Любой отказ
+/// (нет выдачи, отозвана, чужое обращение, событие из другого треда) —
+/// [RoomUnavailableException], неотличимый от «обращения нет».
+/// {@category Endpoint}
+class EndpointScopedAppeal extends _i2.EndpointRef {
+  EndpointScopedAppeal(_i2.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'scopedAppeal';
+
+  /// Тред обращения: корень первым, ответы по времени. `truncated` — тред
+  /// длиннее предела одного чтения, самые старые ответы не вошли (корень есть
+  /// всегда).
+  _i3.Future<_i132.ScopedAppealThread> read({required String appealId}) =>
+      caller.callServerEndpoint<_i132.ScopedAppealThread>(
+        'scopedAppeal',
+        'read',
+        {'appealId': appealId},
+      );
+
+  /// Ответ в исходный тред с видимым авторством. Повтор с тем же
+  /// [clientRequestId] возвращает то же событие.
+  _i3.Future<String> reply({
+    required String appealId,
+    required String text,
+    required String clientRequestId,
+  }) => caller.callServerEndpoint<String>(
+    'scopedAppeal',
+    'reply',
+    {
+      'appealId': appealId,
+      'text': text,
+      'clientRequestId': clientRequestId,
+    },
+  );
+
+  /// Вложение сообщения из треда обращения.
+  _i3.Future<_i77.AttachmentBytes> downloadAttachment({
+    required String appealId,
+    required String eventId,
+  }) => caller.callServerEndpoint<_i77.AttachmentBytes>(
+    'scopedAppeal',
+    'downloadAttachment',
+    {
+      'appealId': appealId,
+      'eventId': eventId,
+    },
+  );
+}
+
 /// **Пользовательские стикеры** (issue #151, заявка #12 из поддержки).
 ///
 /// Первый шаг узкий и осознанно: наборы ЛИЧНЫЕ, без расшаривания. Всё, что
@@ -7218,6 +7346,7 @@ class Client extends _i2.ServerpodClientShared {
     productAnnouncement = EndpointProductAnnouncement(this);
     productNotification = EndpointProductNotification(this);
     pulse = EndpointPulse(this);
+    scopedAppeal = EndpointScopedAppeal(this);
     sticker = EndpointSticker(this);
     taskAdmin = EndpointTaskAdmin(this);
     greeting = EndpointGreeting(this);
@@ -7264,6 +7393,8 @@ class Client extends _i2.ServerpodClientShared {
 
   late final EndpointPulse pulse;
 
+  late final EndpointScopedAppeal scopedAppeal;
+
   late final EndpointSticker sticker;
 
   late final EndpointTaskAdmin taskAdmin;
@@ -7294,6 +7425,7 @@ class Client extends _i2.ServerpodClientShared {
     'productAnnouncement': productAnnouncement,
     'productNotification': productNotification,
     'pulse': pulse,
+    'scopedAppeal': scopedAppeal,
     'sticker': sticker,
     'taskAdmin': taskAdmin,
     'greeting': greeting,

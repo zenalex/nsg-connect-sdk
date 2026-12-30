@@ -57,7 +57,7 @@ import '../messages/messages_rpc.dart';
 import '../messages/messages_state.dart';
 import '../messages/typing_label.dart';
 import '../messenger_runtime.dart';
-import '../nsg_messenger.dart' show NsgMessenger;
+import '../nsg_messenger.dart' show NsgMessenger, RoomOpenedHandler;
 import 'chat_route.dart';
 import 'bot_card_screen.dart';
 import 'contact_profile_screen.dart';
@@ -643,6 +643,8 @@ class _ChatScreenState extends State<ChatScreen>
   /// **#5785**: `roomId`, для которого уже отправлен сигнал первого показа
   /// в текущем экземпляре State.
   int? _reportedRoomId;
+  late final RoomOpenedHandler? _roomOpenedHandler;
+  int? _roomOpenedUserId;
 
   /// **#5785**: `roomId`, для которого уже прошёл первый видимый кадр
   /// (активная вкладка, экран не перекрыт маршрутом).
@@ -662,12 +664,14 @@ class _ChatScreenState extends State<ChatScreen>
   @override
   void initState() {
     super.initState();
+    _roomOpenedHandler = NsgMessenger.onRoomOpened;
     final injected = widget.controllerOverride;
     if (injected != null) {
       _controller = injected;
       _ownsController = false;
     } else {
       final runtime = MessengerRuntime.instance;
+      _roomOpenedUserId = runtime.session.messengerUserId;
       _controller = MessagesController(
         roomId: widget.roomId,
         rpc: ClientMessagesRpc(runtime.client),
@@ -784,8 +788,17 @@ class _ChatScreenState extends State<ChatScreen>
     if (details == null || details.id != widget.roomId) {
       return;
     }
+    final handler = _roomOpenedHandler;
+    if (handler == null || !identical(handler, NsgMessenger.onRoomOpened)) {
+      return;
+    }
+    final userId = _roomOpenedUserId;
+    if (userId != null &&
+        MessengerRuntime.instance.sessionOrNull?.messengerUserId != userId) {
+      return;
+    }
     _reportedRoomId = widget.roomId;
-    NsgMessenger.onRoomOpened?.call(
+    handler(
       widget.roomId,
       productEntityType: details.productEntityType,
       roomType: details.roomType,

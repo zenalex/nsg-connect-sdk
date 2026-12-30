@@ -309,6 +309,9 @@ export 'package:nsg_connect_client/nsg_connect_client.dart'
         RateLimitExceededException,
         // Room DTOs (TASK13).
         RoomSummary,
+        ScopedAppealThread,
+        ScopedAppealMessage,
+        AttachmentBytes,
         // Страница комнат + курсор (issue #46) — нужна host-app-ам,
         // которые подключают полный синк своими RPC.
         RoomListPage,
@@ -398,3 +401,5 @@ export 'package:nsg_connect_client/nsg_connect_client.dart'
 
 export 'src/runtime/messenger_calls_feature.dart'
     show MessengerCallsFeature, MessengerCallsContext;
+
+export 'src/screens/chats_list_screen.dart' show EmbeddedChatsHeaderBuilder;

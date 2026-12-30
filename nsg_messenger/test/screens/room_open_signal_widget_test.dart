@@ -199,6 +199,33 @@ void main() {
     await events.close();
   });
 
+  testWidgets('late details do not reach a replaced room-open handler', (
+    tester,
+  ) async {
+    final controller = _fakeController(101, events);
+    addTearDown(controller.dispose);
+    final details = Completer<RoomDetails>();
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: NsgL10n.localizationsDelegates,
+        supportedLocales: NsgL10n.supportedLocales,
+        home: ChatScreen(
+          roomId: 101,
+          controllerOverride: controller,
+          roomDetailsLoaderOverride: (_) => details.future,
+          setPresenceOverride: ({currentRoomId, required foreground}) async {},
+        ),
+      ),
+    );
+    var newCalls = 0;
+    NsgMessenger.onRoomOpened = (_, {productEntityType, roomType}) =>
+        newCalls++;
+    details.complete(_fakeTeamDetails(101, 'managed:team'));
+    await tester.pumpAndSettle();
+    expect(sanitizedLog, isEmpty);
+    expect(newCalls, 0);
+  });
+
   testWidgets('1) новый вход после ухода фиксирует второй показ', (
     tester,
   ) async {
