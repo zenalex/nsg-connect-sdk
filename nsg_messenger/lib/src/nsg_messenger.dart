@@ -871,11 +871,17 @@ class NsgMessenger {
   /// `NsgMessengerTheme`, widget автоматически оборачивается в
   /// [MessengerThemeScope] для injection theme overrides
   /// (ColorScheme + bubble/tile tokens). См. TASK22 Chunk 2.
-  static Widget chatsListView({MessengerMode? mode}) {
+  static Widget chatsListView({
+    MessengerMode? mode,
+    EmbeddedChatsHeaderBuilder? embeddedHeaderBuilder,
+  }) {
     final runtime = MessengerRuntime.instance;
     return MessengerThemeScope(
       theme: runtime.theme,
-      child: ChatsListScreen(mode: mode ?? runtime.mode),
+      child: ChatsListScreen(
+        mode: mode ?? runtime.mode,
+        embeddedHeaderBuilder: embeddedHeaderBuilder,
+      ),
     );
   }
 
