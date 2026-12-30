@@ -53,6 +53,8 @@ abstract class RoomSummary implements _i1.SerializableModel {
     this.supportRequesterNick,
     this.supportRequesterPhone,
     this.supportRequesterEmail,
+    this.managedFeedbackId,
+    this.managedThreadRootEventId,
   });
 
   factory RoomSummary({
@@ -87,6 +89,8 @@ abstract class RoomSummary implements _i1.SerializableModel {
     String? supportRequesterNick,
     String? supportRequesterPhone,
     String? supportRequesterEmail,
+    String? managedFeedbackId,
+    String? managedThreadRootEventId,
   }) = _RoomSummaryImpl;
 
   factory RoomSummary.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -164,6 +168,9 @@ abstract class RoomSummary implements _i1.SerializableModel {
           jsonSerialization['supportRequesterPhone'] as String?,
       supportRequesterEmail:
           jsonSerialization['supportRequesterEmail'] as String?,
+      managedFeedbackId: jsonSerialization['managedFeedbackId'] as String?,
+      managedThreadRootEventId:
+          jsonSerialization['managedThreadRootEventId'] as String?,
     );
   }
 
@@ -313,6 +320,17 @@ abstract class RoomSummary implements _i1.SerializableModel {
 
   String? supportRequesterEmail;
 
+  /// **#5567 — строка обращения организатора.** Только для комнат пары
+  /// `managed:organizerSupport`; у остальных null. `feedbackId` ветки
+  /// обращения (`managed_threads`), к которой относится последнее сообщение
+  /// комнаты, иначе самой новой ветки. По нему продукт отмечает «Решено» и
+  /// открывает исходное обращение; выводить его из названия или превью нельзя.
+  /// null — веток ещё нет или старый сервер.
+  String? managedFeedbackId;
+
+  /// Корень той же ветки: строка открывает её тред, как у issue #92.
+  String? managedThreadRootEventId;
+
   /// Returns a shallow copy of this [RoomSummary]
   /// with some or all fields replaced by the given arguments.
   @_i1.useResult
@@ -348,6 +366,8 @@ abstract class RoomSummary implements _i1.SerializableModel {
     String? supportRequesterNick,
     String? supportRequesterPhone,
     String? supportRequesterEmail,
+    String? managedFeedbackId,
+    String? managedThreadRootEventId,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -397,6 +417,9 @@ abstract class RoomSummary implements _i1.SerializableModel {
         'supportRequesterPhone': supportRequesterPhone,
       if (supportRequesterEmail != null)
         'supportRequesterEmail': supportRequesterEmail,
+      if (managedFeedbackId != null) 'managedFeedbackId': managedFeedbackId,
+      if (managedThreadRootEventId != null)
+        'managedThreadRootEventId': managedThreadRootEventId,
     };
   }
 
@@ -441,6 +464,8 @@ class _RoomSummaryImpl extends RoomSummary {
     String? supportRequesterNick,
     String? supportRequesterPhone,
     String? supportRequesterEmail,
+    String? managedFeedbackId,
+    String? managedThreadRootEventId,
   }) : super._(
          id: id,
          name: name,
@@ -473,6 +498,8 @@ class _RoomSummaryImpl extends RoomSummary {
          supportRequesterNick: supportRequesterNick,
          supportRequesterPhone: supportRequesterPhone,
          supportRequesterEmail: supportRequesterEmail,
+         managedFeedbackId: managedFeedbackId,
+         managedThreadRootEventId: managedThreadRootEventId,
        );
 
   /// Returns a shallow copy of this [RoomSummary]
@@ -511,6 +538,8 @@ class _RoomSummaryImpl extends RoomSummary {
     Object? supportRequesterNick = _Undefined,
     Object? supportRequesterPhone = _Undefined,
     Object? supportRequesterEmail = _Undefined,
+    Object? managedFeedbackId = _Undefined,
+    Object? managedThreadRootEventId = _Undefined,
   }) {
     return RoomSummary(
       id: id ?? this.id,
@@ -584,6 +613,12 @@ class _RoomSummaryImpl extends RoomSummary {
       supportRequesterEmail: supportRequesterEmail is String?
           ? supportRequesterEmail
           : this.supportRequesterEmail,
+      managedFeedbackId: managedFeedbackId is String?
+          ? managedFeedbackId
+          : this.managedFeedbackId,
+      managedThreadRootEventId: managedThreadRootEventId is String?
+          ? managedThreadRootEventId
+          : this.managedThreadRootEventId,
     );
   }
 }
