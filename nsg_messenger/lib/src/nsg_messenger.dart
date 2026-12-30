@@ -57,6 +57,10 @@ import 'theme/nsg_messenger_theme.dart';
 ///
 /// **На TASK11**: skeleton + публичный API. Реализация экранов —
 /// TASK14 / TASK15 / TASK22.
+/// **#5785**: callback сигнала фактического первого показа комнаты.
+typedef RoomOpenedHandler =
+    void Function(int roomId, {String? productEntityType, RoomType? roomType});
+
 class NsgMessenger {
   NsgMessenger._();
 
@@ -93,6 +97,13 @@ class NsgMessenger {
   /// SDK лишь показывает пункт и передаёт сообщение, на которое жалуются.
   static Future<void> Function(BuildContext context, ChatMessage message)?
   reportMessageHandler;
+
+  /// **#5785**: сигнал фактического первого показа комнаты пользователю.
+  /// Вызывается из `_ChatScreenState` после первого видимого кадра для
+  /// текущего `roomId` (`active && !_routeCovered`), с защитой от дублей на
+  /// rebuild, `Navigator.pop` обратно в комнату и переключении вкладок, но
+  /// срабатывает заново при новом входе или замене `roomId` без пересоздания State.
+  static RoomOpenedHandler? onRoomOpened;
 
   static Future<void> init({
     required String apiBaseUrl,
