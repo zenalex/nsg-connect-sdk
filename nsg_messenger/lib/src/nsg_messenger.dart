@@ -302,6 +302,65 @@ class NsgMessenger {
   /// Включает in-memory cache 30s + invalidation на realtime events.
   static NsgMessengerRooms get rooms => MessengerRuntime.instance.rooms;
 
+  /// ID для действия «Ответить» в строке обращения. Старый сервер и
+  /// обычные чаты не присылают пару идентификаторов. Проверку доступа
+  /// выполняет сервер при чтении, ответе и загрузке вложения.
+  static String? scopedAppealIdForRoom(RoomSummary room) {
+    final appealId = room.managedFeedbackId;
+    final threadRoot = room.managedThreadRootEventId;
+    if (appealId == null ||
+        appealId.isEmpty ||
+        threadRoot == null ||
+        threadRoot.isEmpty) {
+      return null;
+    }
+    return appealId;
+  }
+
+  /// Читает исходное обращение под текущей сессией мессенджера.
+  static Future<ScopedAppealThread> readScopedAppeal({
+    required String appealId,
+  }) {
+    final rt = MessengerRuntime.instance;
+    return withAuthRetry(
+      () => rt.client.scopedAppeal.read(appealId: appealId),
+      rt.sessionManager,
+    );
+  }
+
+  /// Возвращает ID события в исходном треде. При повторе отправки
+  /// передавайте тот же [clientRequestId].
+  static Future<String> replyToScopedAppeal({
+    required String appealId,
+    required String text,
+    required String clientRequestId,
+  }) {
+    final rt = MessengerRuntime.instance;
+    return withAuthRetry(
+      () => rt.client.scopedAppeal.reply(
+        appealId: appealId,
+        text: text,
+        clientRequestId: clientRequestId,
+      ),
+      rt.sessionManager,
+    );
+  }
+
+  /// Загружает вложение сообщения исходного обращения.
+  static Future<AttachmentBytes> downloadScopedAppealAttachment({
+    required String appealId,
+    required String eventId,
+  }) {
+    final rt = MessengerRuntime.instance;
+    return withAuthRetry(
+      () => rt.client.scopedAppeal.downloadAttachment(
+        appealId: appealId,
+        eventId: eventId,
+      ),
+      rt.sessionManager,
+    );
+  }
+
   /// **TASK63**: организация контактов — per-viewer «своё имя» (alias),
   /// приватная заметка и метки. См. [NsgMessengerContacts] и
   /// [ContactProfileScreen].
