@@ -15,13 +15,25 @@ import 'chat_screen.dart';
 import 'create_chat_screen.dart';
 import 'folder_chats_screen.dart';
 
+/// A host section and the IDs it renders instead of the active root rows.
+typedef EmbeddedChatsHeaderBuilder =
+    ({Widget header, Set<int> roomIds}) Function(
+      BuildContext context,
+      List<RoomSummary> rootRooms,
+    );
+
 /// Реальный список чатов (TASK14). Поверх [ChatsListController] —
 /// sealed [ChatsListState] с no-flicker `lastKnown` pattern; rebuild
 /// через [ListenableBuilder].
 class ChatsListScreen extends StatefulWidget {
-  const ChatsListScreen({super.key, this.mode = MessengerMode.embeddedProduct});
+  const ChatsListScreen({
+    super.key,
+    this.mode = MessengerMode.embeddedProduct,
+    this.embeddedHeaderBuilder,
+  });
 
   final MessengerMode mode;
+  final EmbeddedChatsHeaderBuilder? embeddedHeaderBuilder;
 
   @override
   State<ChatsListScreen> createState() => _ChatsListScreenState();
@@ -95,12 +107,33 @@ class _ChatsListScreenState extends State<ChatsListScreen> {
                   _ => const <RoomSummary>[],
                 })
               : const <RoomSummary>[];
-          return _Body(
+          final rootRows = _searching
+              ? [for (final room in searchRooms) ChatRoomRow(room)]
+              : _controller.rootRows;
+          final header =
+              !_searching &&
+                  widget.mode == MessengerMode.embeddedProduct &&
+                  _controller.filter == ChatsListFilter.active
+              ? widget.embeddedHeaderBuilder?.call(
+                  context,
+                  List.unmodifiable([
+                    for (final row in rootRows)
+                      if (row is ChatRoomRow) row.room,
+                  ]),
+                )
+              : null;
+          final body = _Body(
             state: _controller.state,
-            rootRows: _searching
-                ? [for (final r in searchRooms) ChatRoomRow(r)]
-                : _controller.rootRows,
+            rootRows: header == null
+                ? rootRows
+                : [
+                    for (final row in rootRows)
+                      if (row is! ChatRoomRow ||
+                          !header.roomIds.contains(row.room.id))
+                        row,
+                  ],
             searching: _searching,
+            hasHeaderRooms: header?.roomIds.isNotEmpty ?? false,
             onRefresh: () => _controller.refresh(force: true),
             onTapRoom: (id) => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => ChatScreen(roomId: id)),
@@ -111,6 +144,13 @@ class _ChatsListScreenState extends State<ChatsListScreen> {
               controller: _controller,
             ),
             onTapFolder: _openFolder,
+          );
+          if (header == null) return body;
+          return Column(
+            children: [
+              header.header,
+              Expanded(child: body),
+            ],
           );
         },
       ),
@@ -292,6 +332,7 @@ class _Body extends StatelessWidget {
     required this.state,
     required this.rootRows,
     required this.searching,
+    required this.hasHeaderRooms,
     required this.onRefresh,
     required this.onTapRoom,
     required this.onLongPressRoom,
@@ -306,6 +347,7 @@ class _Body extends StatelessWidget {
   final List<ChatRootRow> rootRows;
 
   final bool searching;
+  final bool hasHeaderRooms;
   final Future<void> Function() onRefresh;
   final void Function(int roomId) onTapRoom;
   final void Function(RoomSummary room) onLongPressRoom;
@@ -319,6 +361,7 @@ class _Body extends StatelessWidget {
         rows: rootRows,
         refreshing: refreshing,
         searching: searching,
+        hasHeaderRooms: hasHeaderRooms,
         onRefresh: onRefresh,
         onTapRoom: onTapRoom,
         onLongPressRoom: onLongPressRoom,
@@ -331,6 +374,7 @@ class _Body extends StatelessWidget {
                 rows: rootRows,
                 refreshing: false,
                 searching: searching,
+                hasHeaderRooms: hasHeaderRooms,
                 onRefresh: onRefresh,
                 onTapRoom: onTapRoom,
                 onLongPressRoom: onLongPressRoom,
@@ -346,6 +390,7 @@ class _Loaded extends StatelessWidget {
     required this.rows,
     required this.refreshing,
     required this.searching,
+    required this.hasHeaderRooms,
     required this.onRefresh,
     required this.onTapRoom,
     required this.onLongPressRoom,
@@ -358,6 +403,7 @@ class _Loaded extends StatelessWidget {
   final List<ChatRootRow> rows;
   final bool refreshing;
   final bool searching;
+  final bool hasHeaderRooms;
 
   final Future<void> Function() onRefresh;
   final void Function(int roomId) onTapRoom;
@@ -374,7 +420,7 @@ class _Loaded extends StatelessWidget {
           if (errorBanner != null) ConnectionLostBanner(error: errorBanner!),
           if (refreshing) const LinearProgressIndicator(minHeight: 2),
           Expanded(
-            child: rows.isEmpty
+            child: rows.isEmpty && !hasHeaderRooms
                 ? _EmptyState(searching: searching)
                 : ListView.builder(
                     physics: const AlwaysScrollableScrollPhysics(),
